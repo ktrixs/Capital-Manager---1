@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AlphaBet.ai - Capital Manager</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #1e293b; }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+    input[type=range] { cursor: pointer; }
+    input[type=range]::-webkit-slider-thumb { cursor: pointer; }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useCallback } = React;
+
+    // ─── Storage Keys ────────────────────────────────────────────────────────────
+    const BETS_KEY     = 'ab_bets_v1';
+    const BANKROLL_KEY = 'ab_bankroll_v1';
+    const ALLOC_KEY    = 'ab_alloc_v1';
+
+    // ─── Sample Data ─────────────────────────────────────────────────────────────
+    const SAMPLE_BETS = [
+      { id:1,  date:'2026-01-05', sport:'Football',   league:'Premier League',    match:'Man City vs Arsenal',    selection:'Man City -0.5',     odds:1.85, stake:200, result:'WIN',     bookmaker:'Bet365',  confidence:'HIGH',   marketType:'Asian Handicap',  emotionalState:'Calm',      notes:'Strong home form'         },
+      { id:2,  date:'2026-01-08', sport:'Basketball', league:'NBA',               match:'Lakers vs Warriors',     selection:'Over 225.5',         odds:1.90, stake:150, result:'LOSS',    bookmaker:'Betfair', confidence:'MEDIUM', marketType:'Totals',          emotionalState:'Calm',      notes:'Both teams high scorers'  },
+      { id:3,  date:'2026-01-12', sport:'Football',   league:'La Liga',           match:'Real Madrid vs Barca',   selection:'Draw',               odds:3.40, stake:100, result:'WIN',     bookmaker:'Pinnacle',confidence:'LOW',    marketType:'Match Result',    emotionalState:'Excited',   notes:'El Clasico - volatile'    },
+      { id:4,  date:'2026-01-15', sport:'Tennis',     league:'ATP',               match:'Djokovic vs Alcaraz',    selection:'Djokovic -1.5 sets',  odds:2.10, stake:300, result:'WIN',     bookmaker:'Bet365',  confidence:'HIGH',   marketType:'Sets Handicap',   emotionalState:'Confident', notes:'Hard court advantage'     },
+      { id:5,  date:'2026-01-19', sport:'Football',   league:'Champions League',  match:'Bayern vs PSG',          selection:'BTTS Yes',            odds:1.75, stake:250, result:'WIN',     bookmaker:'Pinnacle',confidence:'HIGH',   marketType:'BTTS',            emotionalState:'Calm',      notes:'Both attack-minded'       },
+      { id:6,  date:'2026-01-22', sport:'Football',   league:'Premier League',    match:'Liverpool vs Chelsea',   selection:'Liverpool -0.5',      odds:1.95, stake:200, result:'LOSS',    bookmaker:'Bet365',  confidence:'MEDIUM', marketType:'Asian Handicap',  emotionalState:'Calm',      notes:'Anfield crowd factor'     },
+      { id:7,  date:'2026-01-26', sport:'Cricket',    league:'IPL',               match:'Mumbai vs Chennai',      selection:'Over 165.5',          odds:1.80, stake:150, result:'WIN',     bookmaker:'Betfair', confidence:'MEDIUM', marketType:'Total Runs',      emotionalState:'Calm',      notes:'Flat pitch forecast'      },
+      { id:8,  date:'2026-02-02', sport:'Basketball', league:'NBA',               match:'Celtics vs Heat',        selection:'Celtics -4.5',        odds:1.88, stake:200, result:'PENDING', bookmaker:'Pinnacle',confidence:'HIGH',   marketType:'Spread',          emotionalState:'Confident', notes:'Best home record in East' },
+      { id:9,  date:'2026-02-06', sport:'Football',   league:'Bundesliga',        match:'Bayern vs Dortmund',     selection:'Bayern -1',           odds:2.05, stake:175, result:'WIN',     bookmaker:'Pinnacle',confidence:'HIGH',   marketType:'Asian Handicap',  emotionalState:'Calm',      notes:'Klassiker dominance'      },
+      { id:10, date:'2026-02-10', sport:'Tennis',     league:'WTA',               match:'Swiatek vs Gauff',       selection:'Swiatek -3.5 games',  odds:1.95, stake:120, result:'LOSS',    bookmaker:'Bet365',  confidence:'MEDIUM', marketType:'Games Handicap',  emotionalState:'Calm',      notes:'Clay specialist edge'     },
+    ];
+
+    const DEFAULT_ALLOC = {
+      betting: 10000, crypto: 5000, realEstate: 25000, cash: 8000,
+      targets: { betting: 35, crypto: 17, realEstate: 33, cash: 15 },
+    };
+
+    // ─── Utilities ───────────────────────────────────────────────────────────────
+    const genId = () => Date.now() + Math.random();
+    const fmt   = (n, d=0) => Number(n).toLocaleString('en-US', { minimumFractionDigits:d, maximumFractionDigits:d });
+    const fmtPct = (n, d=1) => `${Number(n).toFixed(d)}%`;
+
+    function calcStats(bets, startBankroll) {
+      const settled = bets.filter(b => b.result !== 'PENDING');
+      if (!settled.length) return { profit:0, roi:0, winRate:0, staked:0, avgOdds:0, drawdown:0, bankroll:startBankroll, bets:0 };
+      let profit=0, wins=0, staked=0, oddsSum=0, br=startBankroll, peak=startBankroll, dd=0;
+      settled.forEach(b => {
+        staked += b.stake; oddsSum += b.odds;
+        if      (b.result==='WIN')       { const p=(b.odds-1)*b.stake; profit+=p; wins++;   br+=p; }
+        else if (b.result==='HALF_WIN')  { const p=(b.odds-1)*b.stake/2; profit+=p; wins+=.5; br+=p; }
+        else if (b.result==='LOSS')      { profit-=b.stake; br-=b.stake; }
+        else if (b.result==='HALF_LOSS') { profit-=b.stake/2; br-=b.stake/2; }
+        if (br > peak) peak=br;
+        const d2 = peak > 0 ? (peak-br)/peak*100 : 0;
+        if (d2 > dd) dd=d2;
+      });
+      return { profit, roi: staked>0 ? profit/staked*100 : 0, winRate: settled.length>0 ? wins/settled.length*100 : 0,
+               staked, avgOdds: settled.length>0 ? oddsSum/settled.length : 0, drawdown:dd, bankroll:startBankroll+profit, bets:settled.length };
+    }
+
+    function bankrollHistory(bets, start) {
+      const sorted = [...bets.filter(b=>b.result!=='PENDING')].sort((a,b)=>new Date(a.date)-new Date(b.date));
+      let br = start;
+      const pts = [{ label:'Start', v:start }];
+      sorted.forEach(b => {
+        if      (b.result==='WIN')       br += (b.odds-1)*b.stake;
+        else if (b.result==='LOSS')      br -= b.stake;
+        else if (b.result==='HALF_WIN')  br += (b.odds-1)*b.stake/2;
+        else if (b.result==='HALF_LOSS') br -= b.stake/2;
+        pts.push({ label: b.date.slice(5), v: br });
+      });
+      return pts;
+    }
+
+    function betPnL(b) {
+      if (b.result==='WIN')       return (b.odds-1)*b.stake;
+      if (b.result==='HALF_WIN')  return (b.odds-1)*b.stake/2;
+      if (b.result==='LOSS')      return -b.stake;
+      if (b.result==='HALF_LOSS') return -b.stake/2;
+      return null;
+    }
+
+    // ─── SVG Line Chart ───────────────────────────────────────────────────────────
+    function LineChart({ data, h=140 }) {
+      if (!data || data.length < 2) return (
+        <div style={{height:h}} className="flex items-center justify-center text-slate-600 text-sm">No data yet</div>
+      );
+      const vals = data.map(d=>d.v), mn=Math.min(...vals), mx=Math.max(...vals), rng=mx-mn||1;
+      const W=600, px=14, py=12, iW=W-px*2, iH=h-py*2;
+      const pts = data.map((d,i) => `${px+i/(data.length-1)*iW},${py+(1-(d.v-mn)/rng)*iH}`).join(' ');
+      const pos = data[data.length-1].v >= data[0].v;
+      const clr = pos ? '#10b981' : '#f43f5e';
+      const area = `${px},${py+iH} ${pts} ${px+iW},${py+iH}`;
+      const [lx,ly] = pts.split(' ').pop().split(',');
+      return (
+        <svg viewBox={`0 0 ${W} ${h}`} className="w-full" style={{height:h}}>
+          <defs>
+            <linearGradient id="lg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={clr} stopOpacity=".25"/>
+              <stop offset="100%" stopColor={clr} stopOpacity="0"/>
+            </linearGradient>
+          </defs>
+          <polygon points={area} fill="url(#lg)"/>
+          <polyline points={pts} fill="none" stroke={clr} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+          <circle cx={lx} cy={ly} r="4" fill={clr} stroke="#0f172a" strokeWidth="2"/>
+        </svg>
+      );
+    }
+
+    // ─── SVG Monte Carlo Chart ────────────────────────────────────────────────────
+    function MCChart({ paths, h=200 }) {
+      if (!paths?.length) return null;
+      const flat=paths.flat(), mn=Math.min(...flat), mx=Math.max(...flat), rng=mx-mn||1;
+      const W=800, n=paths[0].length, px=10, py=10, iW=W-px*2, iH=h-py*2;
+      const pts = p => p.map((v,i)=>`${px+i/(n-1)*iW},${py+(1-(v-mn)/rng)*iH}`).join(' ');
+      const med = paths[0].map((_,i)=>{
+        const s=[...paths.map(p=>p[i])].sort((a,b)=>a-b);
+        return s[Math.floor(s.length/2)];
+      });
+      return (
+        <svg viewBox={`0 0 ${W} ${h}`} className="w-full" style={{height:h}}>
+          {paths.slice(0,80).map((p,i)=>(
+            <polyline key={i} points={pts(p)} fill="none" stroke="#6366f1" strokeWidth=".7" strokeOpacity=".15"/>
+          ))}
+          <polyline points={pts(med)} fill="none" stroke="#f59e0b" strokeWidth="2.5" strokeDasharray="5,3"/>
+        </svg>
+      );
+    }
+
+    // ─── Shared Components ────────────────────────────────────────────────────────
+    function Card({ children, className='' }) {
+      return <div className={`bg-slate-800 rounded-xl border border-slate-700 ${className}`}>{children}</div>;
+    }
+
+    function Stat({ label, value, sub, color='emerald' }) {
+      const c = { emerald:'text-emerald-400', rose:'text-rose-400', blue:'text-blue-400',
+                  amber:'text-amber-400', violet:'text-violet-400', slate:'text-slate-300' };
+      return (
+        <Card className="p-4">
+          <p className="text-slate-500 text-xs uppercase tracking-wider mb-1">{label}</p>
+          <p className={`text-2xl font-bold ${c[color]||c.emerald}`}>{value}</p>
+          {sub && <p className="text-slate-600 text-xs mt-0.5">{sub}</p>}
+        </Card>
+      );
+    }
+
+    function Badge({ result }) {
+      const s = {
+        WIN:'bg-emerald-900/60 text-emerald-300', LOSS:'bg-rose-900/60 text-rose-300',
+        PUSH:'bg-slate-700 text-slate-300', PENDING:'bg-amber-900/60 text-amber-300',
+        HALF_WIN:'bg-teal-900/60 text-teal-300', HALF_LOSS:'bg-orange-900/60 text-orange-300',
+      };
+      return <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${s[result]||s.PENDING}`}>{result}</span>;
+    }
+
+    function Input({ label, type='text', value, onChange, required, min, max, step, className='', ...rest }) {
+      return (
+        <div className={className}>
+          {label && <label className="text-slate-500 text-xs block mb-1">{label}</label>}
+          <input type={type} value={value} onChange={onChange} required={required}
+            min={min} max={max} step={step} {...rest}
+            className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors"/>
+        </div>
+      );
+    }
+
+    function Select({ label, value, onChange, options, className='' }) {
+      return (
+        <div className={className}>
+          {label && <label className="text-slate-500 text-xs block mb-1">{label}</label>}
+          <select value={value} onChange={onChange}
+            className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors">
+            {options.map(o => typeof o==='string' ? <option key={o}>{o}</option> : <option key={o.value} value={o.value}>{o.label}</option>)}
+          </select>
+        </div>
+      );
+    }
+
+    function RangeInput({ label, value, onChange, min, max, step=1, accentColor='emerald' }) {
+      const acc = { emerald:'accent-emerald-500', blue:'accent-blue-500', violet:'accent-violet-500', amber:'accent-amber-500' };
+      return (
+        <div>
+          <div className="flex justify-between mb-1">
+            <label className="text-slate-400 text-sm">{label}</label>
+            <span className="text-white font-medium text-sm">{value}</span>
+          </div>
+          <input type="range" min={min} max={max} step={step} value={value} onChange={onChange}
+            className={`w-full ${acc[accentColor]||acc.emerald} mb-1`}/>
+          <input type="number" min={min} max={max} step={step} value={value} onChange={onChange}
+            className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-1.5 text-sm text-white"/>
+        </div>
+      );
+    }
+
+    // ─── DASHBOARD ────────────────────────────────────────────────────────────────
+    function Dashboard({ bets, bankroll, setBankroll }) {
+      const stats   = useMemo(() => calcStats(bets, bankroll), [bets, bankroll]);
+      const history = useMemo(() => bankrollHistory(bets, bankroll), [bets, bankroll]);
+      const pending = bets.filter(b => b.result==='PENDING');
+
+      const bySport = useMemo(() => {
+        const m = {};
+        bets.filter(b=>b.result!=='PENDING').forEach(b => {
+          if (!m[b.sport]) m[b.sport] = { n:0, w:0, p:0 };
+          m[b.sport].n++;
+          if (b.result==='WIN') { m[b.sport].w++; m[b.sport].p += (b.odds-1)*b.stake; }
+          else if (b.result==='LOSS') m[b.sport].p -= b.stake;
+        });
+        return Object.entries(m).map(([sport,s])=>({ sport, ...s, wr: s.w/s.n*100 }))
+          .sort((a,b)=>b.p-a.p);
+      }, [bets]);
+
+      const recent = [...bets].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,6);
+
+      return (
+        <div className="space-y-6">
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <div>
+              <h1 className="text-2xl font-bold text-white">Dashboard</h1>
+              <p className="text-slate-500 text-sm mt-0.5">Live portfolio overview</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-slate-400 text-sm">Starting Bankroll</span>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">$</span>
+                <input type="number" value={bankroll} onChange={e=>setBankroll(parseFloat(e.target.value)||0)}
+                  className="w-32 pl-7 bg-slate-800 border border-slate-600 rounded-lg py-2 text-sm text-white focus:outline-none focus:border-emerald-500"/>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+            <Stat label="Current Bankroll" value={`$${fmt(stats.bankroll)}`} color="emerald"/>
+            <Stat label="Net P&L" value={`${stats.profit>=0?'+':''}$${fmt(stats.profit)}`} color={stats.profit>=0?'emerald':'rose'}/>
+            <Stat label="ROI" value={`${stats.roi>=0?'+':''}${fmtPct(stats.roi)}`} color={stats.roi>=0?'emerald':'rose'}/>
+            <Stat label="Win Rate" value={fmtPct(stats.winRate)} color="blue" sub={`${stats.bets} settled`}/>
+            <Stat label="Pending" value={pending.length} color="amber" sub={`$${fmt(pending.reduce((s,b)=>s+b.stake,0))} at risk`}/>
+            <Stat label="Max Drawdown" value={fmtPct(stats.drawdown)} color={stats.drawdown>20?'rose':'slate'}/>
+          </div>
+
+          <Card className="p-5">
+            <h2 className="text-sm font-semibold text-slate-300 mb-3">Bankroll Performance</h2>
+            <LineChart data={history} h={160}/>
+          </Card>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <Card className="p-5">
+              <h2 className="text-sm font-semibold text-slate-300 mb-4">Recent Activity</h2>
+              <table className="w-full text-sm">
+                <thead><tr className="text-slate-600 text-xs">
+                  <th className="text-left pb-2">Match</th>
+                  <th className="text-right pb-2">Stake</th>
+                  <th className="text-right pb-2">P&L</th>
+                  <th className="text-right pb-2">Result</th>
+                </tr></thead>
+                <tbody className="divide-y divide-slate-700/50">
+                  {recent.map(b => {
+                    const pnl = betPnL(b);
+                    return (
+                      <tr key={b.id}>
+                        <td className="py-2 text-slate-300 truncate max-w-[130px]">{b.match}</td>
+                        <td className="py-2 text-right text-slate-400">${b.stake}</td>
+                        <td className={`py-2 text-right text-xs font-medium ${pnl===null?'text-slate-600':pnl>=0?'text-emerald-400':'text-rose-400'}`}>
+                          {pnl===null ? '—' : `${pnl>=0?'+':''}$${fmt(pnl)}`}
+                        </td>
+                        <td className="py-2 text-right"><Badge result={b.result}/></td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </Card>
+
+            <Card className="p-5">
+              <h2 className="text-sm font-semibold text-slate-300 mb-4">Performance by Sport</h2>
+              <div className="space-y-3">
+                {bySport.map(s => (
+                  <div key={s.sport} className="flex items-center gap-3">
+                    <span className="text-slate-400 text-sm w-20 flex-shrink-0">{s.sport}</span>
+                    <div className="flex-1 bg-slate-700 rounded-full h-1.5">
+                      <div className="bg-blue-500 h-1.5 rounded-full transition-all" style={{width:`${s.wr}%`}}/>
+                    </div>
+                    <span className="text-slate-500 text-xs w-14 text-right">{s.wr.toFixed(0)}% WR</span>
+                    <span className={`text-xs font-medium w-16 text-right ${s.p>=0?'text-emerald-400':'text-rose-400'}`}>
+                      {s.p>=0?'+':''}${fmt(s.p)}
+                    </span>
+                  </div>
+                ))}
+                {!bySport.length && <p className="text-slate-600 text-sm text-center py-4">No settled bets yet</p>}
+              </div>
+            </Card>
+          </div>
+        </div>
+      );
+    }
+
+    // ─── BETTING JOURNAL ──────────────────────────────────────────────────────────
+    const EMPTY_FORM = {
+      date: new Date().toISOString().slice(0,10),
+      sport:'Football', league:'', match:'', selection:'', odds:'', stake:'',
+      result:'PENDING', bookmaker:'', confidence:'MEDIUM', marketType:'',
+      emotionalState:'Calm', notes:'',
+    };
+
+    function BettingJournal({ bets, setBets, bankroll }) {
+      const [modal, setModal]   = useState(false);
+      const [form,  setForm]    = useState(EMPTY_FORM);
+      const [sport, setSport]   = useState('All');
+      const [result,setResult]  = useState('All');
+      const [view,  setView]    = useState('table'); // table | analytics
+
+      const stats    = useMemo(()=>calcStats(bets,bankroll),[bets,bankroll]);
+      const filtered = useMemo(()=>bets
+        .filter(b=>(sport==='All'||b.sport===sport)&&(result==='All'||b.result===result))
+        .sort((a,b)=>new Date(b.date)-new Date(a.date)),[bets,sport,result]);
+
+      function submit(e) {
+        e.preventDefault();
+        setBets(p=>[...p,{ ...form, id:genId(), odds:parseFloat(form.odds), stake:parseFloat(form.stake) }]);
+        setModal(false); setForm(EMPTY_FORM);
+      }
+      function del(id) { if(confirm('Delete this bet?')) setBets(p=>p.filter(b=>b.id!==id)); }
+      function f(field) { return e=>setForm(p=>({...p,[field]:e.target.value})); }
+
+      // Analytics: by market type
+      const byMarket = useMemo(()=>{
+        const m={};
+        bets.filter(b=>b.result!=='PENDING'&&b.marketType).forEach(b=>{
+          if(!m[b.marketType]) m[b.marketType]={n:0,w:0,p:0};
+          m[b.marketType].n++;
+          if(b.result==='WIN'){m[b.marketType].w++;m[b.marketType].p+=(b.odds-1)*b.stake;}
+          else if(b.result==='LOSS') m[b.marketType].p-=b.stake;
+        });
+        return Object.entries(m).map(([k,v])=>({market:k,...v,wr:v.w/v.n*100})).sort((a,b)=>b.p-a.p);
+      },[bets]);
+
+      const SPORTS=['All','Football','Basketball','Tennis','Cricket','Baseball','Hockey','Other'];
+      const RESULTS=['All','WIN','LOSS','PUSH','PENDING','HALF_WIN','HALF_LOSS'];
+
+      return (
+        <div className="space-y-5">
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <div>
+              <h1 className="text-2xl font-bold text-white">Betting Journal</h1>
+              <p className="text-slate-500 text-sm mt-0.5">Track every bet with full analytics</p>
+            </div>
+            <button onClick={()=>setModal(true)} className="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+              + Add Bet
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <Stat label="Total Bets"  value={bets.length} color="blue"/>
+            <Stat label="Net Profit"  value={`${stats.profit>=0?'+':''}$${fmt(stats.profit)}`} color={stats.profit>=0?'emerald':'rose'}/>
+            <Stat label="Win Rate"    value={fmtPct(stats.winRate)} color="blue"/>
+            <Stat label="Avg Odds"    value={stats.avgOdds.toFixed(2)} color="amber"/>
+          </div>
+
+          <div className="flex gap-3 items-center flex-wrap">
+            <Select value={sport} onChange={e=>setSport(e.target.value)} options={SPORTS}/>
+            <Select value={result} onChange={e=>setResult(e.target.value)} options={RESULTS}/>
+            <span className="text-slate-600 text-sm">{filtered.length} bets</span>
+            <div className="ml-auto flex gap-1 bg-slate-800 rounded-lg p-1 border border-slate-700">
+              {['table','analytics'].map(v=>(
+                <button key={v} onClick={()=>setView(v)}
+                  className={`px-3 py-1 rounded text-xs font-medium transition-colors capitalize ${view===v?'bg-slate-600 text-white':'text-slate-400 hover:text-white'}`}>
+                  {v}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {view==='table' && (
+            <Card className="overflow-x-auto">
+              <table className="w-full text-sm min-w-[750px]">
+                <thead className="bg-slate-700/40">
+                  <tr className="text-slate-500 text-xs uppercase tracking-wider">
+                    {['Date','Match','Selection','Odds','Stake','P&L','Result','Conf',''].map((h,i)=>(
+                      <th key={i} className={`px-4 py-3 ${i>=3?'text-right':''} ${i===8?'':''}`}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-700/50">
+                  {filtered.map(b => {
+                    const pnl = betPnL(b);
+                    return (
+                      <tr key={b.id} className="hover:bg-slate-700/20 transition-colors">
+                        <td className="px-4 py-3 text-slate-500 text-xs">{b.date}</td>
+                        <td className="px-4 py-3 text-slate-200 max-w-[160px]"><div className="truncate">{b.match}</div></td>
+                        <td className="px-4 py-3 text-slate-400 max-w-[120px]"><div className="truncate">{b.selection}</div></td>
+                        <td className="px-4 py-3 text-right text-blue-400 font-medium">{b.odds.toFixed(2)}</td>
+                        <td className="px-4 py-3 text-right text-slate-300">${b.stake}</td>
+                        <td className={`px-4 py-3 text-right font-medium ${pnl===null?'text-slate-600':pnl>=0?'text-emerald-400':'text-rose-400'}`}>
+                          {pnl===null?'—':`${pnl>=0?'+':''}$${fmt(pnl)}`}
+                        </td>
+                        <td className="px-4 py-3 text-center"><Badge result={b.result}/></td>
+                        <td className="px-4 py-3 text-center">
+                          <span className={`text-xs font-medium ${b.confidence==='HIGH'?'text-emerald-400':b.confidence==='MEDIUM'?'text-amber-400':'text-rose-400'}`}>{b.confidence}</span>
+                        </td>
+                        <td className="px-4 py-3 text-center">
+                          <button onClick={()=>del(b.id)} className="text-slate-700 hover:text-rose-400 transition-colors text-sm leading-none">✕</button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  {!filtered.length && (
+                    <tr><td colSpan="9" className="px-4 py-10 text-center text-slate-600">No bets match the filters</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </Card>
+          )}
+
+          {view==='analytics' && (
+            <div className="space-y-5">
+              <Card className="p-5">
+                <h2 className="text-sm font-semibold text-slate-300 mb-4">Performance by Market Type</h2>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm min-w-[500px]">
+                    <thead><tr className="text-slate-500 text-xs uppercase tracking-wider">
+                      <th className="text-left pb-2">Market</th>
+                      <th className="text-right pb-2">Bets</th>
+                      <th className="text-right pb-2">Win Rate</th>
+                      <th className="text-right pb-2">Net P&L</th>
+                    </tr></thead>
+                    <tbody className="divide-y divide-slate-700/50">
+                      {byMarket.map(m=>(
+                        <tr key={m.market}>
+                          <td className="py-2 text-slate-300">{m.market}</td>
+                          <td className="py-2 text-right text-slate-400">{m.n}</td>
+                          <td className="py-2 text-right text-blue-400">{m.wr.toFixed(0)}%</td>
+                          <td className={`py-2 text-right font-medium ${m.p>=0?'text-emerald-400':'text-rose-400'}`}>{m.p>=0?'+':''}${fmt(m.p)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
+            </div>
+          )}
+
+          {/* Modal */}
+          {modal && (
+            <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+              <Card className="w-full max-w-lg max-h-[90vh] overflow-y-auto p-6">
+                <div className="flex justify-between items-center mb-5">
+                  <h2 className="text-lg font-bold text-white">Log New Bet</h2>
+                  <button onClick={()=>setModal(false)} className="text-slate-400 hover:text-white text-xl leading-none">✕</button>
+                </div>
+                <form onSubmit={submit} className="space-y-3">
+                  <div className="grid grid-cols-2 gap-3">
+                    <Input label="Date" type="date" value={form.date} onChange={f('date')} className="col-span-2"/>
+                    <Select label="Sport" value={form.sport} onChange={f('sport')} options={['Football','Basketball','Tennis','Cricket','Baseball','Hockey','Other']}/>
+                    <Input label="League" value={form.league} onChange={f('league')} placeholder="e.g. Premier League"/>
+                    <Input label="Match" value={form.match} onChange={f('match')} required placeholder="Home vs Away" className="col-span-2"/>
+                    <Input label="Selection" value={form.selection} onChange={f('selection')} required placeholder="e.g. Home Win" className="col-span-2"/>
+                    <Input label="Market Type" value={form.marketType} onChange={f('marketType')} placeholder="e.g. Asian Handicap"/>
+                    <Input label="Bookmaker" value={form.bookmaker} onChange={f('bookmaker')} placeholder="e.g. Pinnacle"/>
+                    <Input label="Odds (decimal)" type="number" value={form.odds} onChange={f('odds')} required min="1.01" step="0.01"/>
+                    <Input label="Stake ($)" type="number" value={form.stake} onChange={f('stake')} required min="0.01" step="0.01"/>
+                    <Select label="Result" value={form.result} onChange={f('result')} options={['PENDING','WIN','LOSS','PUSH','HALF_WIN','HALF_LOSS']}/>
+                    <Select label="Confidence" value={form.confidence} onChange={f('confidence')} options={['HIGH','MEDIUM','LOW']}/>
+                    <Select label="Emotional State" value={form.emotionalState} onChange={f('emotionalState')} options={['Calm','Excited','Nervous','Confident','Tilted']} className="col-span-2"/>
+                  </div>
+                  <div>
+                    <label className="text-slate-500 text-xs block mb-1">Notes</label>
+                    <textarea value={form.notes} onChange={f('notes')} rows={2}
+                      className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white resize-none focus:outline-none focus:border-emerald-500"/>
+                  </div>
+                  <button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-lg font-semibold transition-colors">
+                    Log Bet
+                  </button>
+                </form>
+              </Card>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    // ─── KELLY CALCULATOR ────────────────────────────────────────────────────────
+    function KellyCalc({ bankroll }) {
+      const [bk,   setBk]   = useState(bankroll);
+      const [odds, setOdds] = useState(2.10);
+      const [prob, setProb] = useState(55);
+      const [frac, setFrac] = useState(0.25);
+
+      const r = useMemo(()=>{
+        const p=prob/100, q=1-p, b=odds-1;
+        const full = (b*p-q)/b;
+        const frac2 = full*frac;
+        const ev = b*p-q;
+        return { full, frac:frac2, stake:Math.max(0,bk*frac2), ev, edge:(p-1/odds)*100, be:(1/odds)*100 };
+      },[bk,odds,prob,frac]);
+
+      const pos = r.full > 0;
+
+      return (
+        <div className="space-y-6">
+          <div>
+            <h1 className="text-2xl font-bold text-white">Kelly Criterion Calculator</h1>
+            <p className="text-slate-500 text-sm mt-1">Optimal position sizing to maximize long-term growth.</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <Card className="p-5 space-y-5">
+              <h2 className="text-sm font-semibold text-slate-300">Parameters</h2>
+              <RangeInput label="Bankroll ($)" value={bk} onChange={e=>setBk(parseFloat(e.target.value)||0)} min={100} max={200000} step={100}/>
+              <RangeInput label="Decimal Odds" value={odds} onChange={e=>setOdds(parseFloat(e.target.value)||1.01)} min={1.01} max={20} step={0.01} accentColor="blue"/>
+              <RangeInput label="Win Probability (%)" value={prob} onChange={e=>setProb(parseFloat(e.target.value)||1)} min={1} max={99} step={0.5} accentColor="violet"/>
+              <Select label="Kelly Fraction" value={frac} onChange={e=>setFrac(parseFloat(e.target.value))}
+                options={[{value:1,label:'Full Kelly (1×)'},{value:.5,label:'Half Kelly (0.5×)'},{value:.25,label:'Quarter Kelly (0.25×)'},{value:.1,label:'10% Kelly'}]}/>
+            </Card>
+
+            <div className="space-y-4">
+              <Card className={`p-5 border-2 ${pos?'border-emerald-700 bg-emerald-900/10':'border-rose-700 bg-rose-900/10'}`}>
+                <h2 className="text-sm font-semibold text-slate-300 mb-4">Results</h2>
+                <div className="space-y-3">
+                  {[
+                    { l:'Recommended Stake',    v:`$${fmt(r.stake,2)}`,            c:`text-2xl font-bold ${pos?'text-emerald-400':'text-rose-400'}` },
+                    { l:'Full Kelly %',         v:`${(r.full*100).toFixed(2)}%`,   c:pos?'text-emerald-400':'text-rose-400' },
+                    { l:`${(frac*100).toFixed(0)}% Kelly %`, v:`${(r.frac*100).toFixed(2)}%`, c:'text-blue-400' },
+                    { l:'Expected Value',       v:`${r.ev>=0?'+':''}${(r.ev*100).toFixed(2)}%`, c:r.ev>0?'text-emerald-400':'text-rose-400' },
+                    { l:'Edge over Book',       v:`${r.edge>=0?'+':''}${r.edge.toFixed(2)}%`,   c:r.edge>0?'text-emerald-400':'text-rose-400' },
+                    { l:'Break-even Prob',      v:`${r.be.toFixed(1)}%`,           c:'text-slate-400' },
+                  ].map(x=>(
+                    <div key={x.l} className="flex justify-between items-center">
+                      <span className="text-slate-400 text-sm">{x.l}</span>
+                      <span className={`font-medium ${x.c||'text-white'}`}>{x.v}</span>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+              <Card className={`p-4 ${pos?'border-emerald-800':'border-rose-800'}`}>
+                <p className={`text-sm font-semibold mb-1 ${pos?'text-emerald-300':'text-rose-300'}`}>
+                  {pos ? '✓ Positive EV — Place this bet' : '⚠ Negative EV — Avoid this bet'}
+                </p>
+                <p className={`text-xs ${pos?'text-emerald-500':'text-rose-500'}`}>
+                  {pos ? 'This bet has a mathematical edge. Kelly sizing maximizes long-run bankroll growth.'
+                       : 'Your estimated win probability is below the bookmaker implied probability. The Kelly formula recommends 0% stake.'}
+                </p>
+              </Card>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ─── EV CALCULATOR ───────────────────────────────────────────────────────────
+    function EVCalc() {
+      const [odds, setOdds] = useState(2.0);
+      const [prob, setProb] = useState(55);
+
+      const r = useMemo(()=>{
+        const p=prob/100, b=odds-1;
+        const ev = b*p-(1-p);
+        const be = 1/odds*100;
+        return { ev, evPct:ev*100, be, edge:prob-be, impl:be };
+      },[odds,prob]);
+
+      return (
+        <div className="space-y-6">
+          <div>
+            <h1 className="text-2xl font-bold text-white">Expected Value Calculator</h1>
+            <p className="text-slate-500 text-sm mt-1">Quantify the mathematical edge of any bet.</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <Card className="p-5 space-y-5">
+              <h2 className="text-sm font-semibold text-slate-300">Parameters</h2>
+              <RangeInput label="Decimal Odds" value={odds} onChange={e=>setOdds(parseFloat(e.target.value)||1.01)} min={1.01} max={20} step={0.01} accentColor="blue"/>
+              <RangeInput label="Your Win Probability (%)" value={prob} onChange={e=>setProb(parseFloat(e.target.value)||1)} min={1} max={99} step={0.5} accentColor="violet"/>
+            </Card>
+
+            <div className="space-y-4">
+              <Card className={`p-6 text-center border-2 ${r.ev>0?'border-emerald-700 bg-emerald-900/10':'border-rose-700 bg-rose-900/10'}`}>
+                <p className="text-slate-400 text-sm mb-1">Expected Value per Unit Staked</p>
+                <p className={`text-5xl font-black mb-2 ${r.ev>0?'text-emerald-400':'text-rose-400'}`}>
+                  {r.ev>=0?'+':''}{r.evPct.toFixed(2)}%
+                </p>
+                <p className={`text-sm font-semibold ${r.ev>0?'text-emerald-300':'text-rose-300'}`}>
+                  {r.ev>0 ? 'Positive Expected Value ✓' : 'Negative Expected Value ✗'}
+                </p>
+              </Card>
+
+              <Card className="p-5 space-y-3">
+                {[
+                  { l:'Your Estimated Probability', v:`${prob.toFixed(1)}%` },
+                  { l:'Bookmaker Implied Probability', v:`${r.impl.toFixed(1)}%` },
+                  { l:'Edge', v:`${r.edge>=0?'+':''}${r.edge.toFixed(2)}%`, c:r.edge>0?'text-emerald-400':'text-rose-400' },
+                  { l:'Profit per $100 stake', v:`${r.ev>=0?'+':''}$${(r.ev*100).toFixed(2)}`, c:r.ev>0?'text-emerald-400':'text-rose-400' },
+                  { l:'Break-even Probability', v:`${r.be.toFixed(2)}%` },
+                ].map(x=>(
+                  <div key={x.l} className="flex justify-between">
+                    <span className="text-slate-400 text-sm">{x.l}</span>
+                    <span className={`font-medium text-sm ${x.c||'text-white'}`}>{x.v}</span>
+                  </div>
+                ))}
+              </Card>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // ─── MONTE CARLO ─────────────────────────────────────────────────────────────
+    function MonteCarlo() {
+      const [cfg, setCfg]     = useState({ bankroll:10000, wr:55, odds:2.0, stakePct:2, bets:200, sims:100 });
+      const [res, setRes]     = useState(null);
+      const [running, setRunning] = useState(false);
+
+      function run() {
+        setRunning(true);
+        setTimeout(()=>{
+          const { bankroll,wr,odds,stakePct,bets,sims } = cfg;
+          const wp=wr/100, sr=stakePct/100, paths=[], finals=[];
+          for(let s=0;s<sims;s++){
+            let br=bankroll; const path=[bankroll];
+            for(let i=0;i<bets;i++){
+              const stake=br*sr;
+              br = Math.random()<wp ? br+(odds-1)*stake : br-stake;
+              if(br<=0){br=0;path.push(0);break;}
+              path.push(br);
+            }
+            while(path.length<bets+1) path.push(0);
+            paths.push(path); finals.push(br);
+          }
+          finals.sort((a,b)=>a-b);
+          const ruin=finals.filter(v=>v===0).length;
+          const profit=finals.filter(v=>v>bankroll).length;
+          const med=finals[Math.floor(finals.length/2)];
+          setRes({ paths, ruin:(ruin/sims*100).toFixed(1), profitPct:(profit/sims*100).toFixed(1),
+                   med:med.toFixed(0), p10:finals[Math.floor(finals.length*.1)].toFixed(0),
+                   p90:finals[Math.floor(finals.length*.9)].toFixed(0),
+                   avg:(finals.reduce((s,v)=>s+v,0)/sims).toFixed(0) });
+          setRunning(false);
+        },10);
+      }
+
+      function c(field){ return e=>setCfg(p=>({...p,[field]:parseFloat(e.target.value)||0})); }
+
+      return (
+        <div className="space-y-6">
+          <div>
+            <h1 className="text-2xl font-bold text-white">Monte Carlo Simulator</h1>
+            <p className="text-slate-500 text-sm mt-1">Simulate hundreds of betting paths to understand variance and tail risk.</p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[
+              {l:'Starting Bankroll ($)',  k:'bankroll', mn:100,  mx:100000, st:100  },
+              {l:'Win Rate (%)',           k:'wr',       mn:30,   mx:80,     st:0.5  },
+              {l:'Avg Odds (decimal)',     k:'odds',     mn:1.1,  mx:10,     st:0.05 },
+              {l:'Stake Size (% bankroll)',k:'stakePct', mn:0.5,  mx:10,     st:0.5  },
+              {l:'Number of Bets',        k:'bets',     mn:20,   mx:1000,   st:10   },
+              {l:'Simulations',           k:'sims',     mn:20,   mx:500,    st:10   },
+            ].map(({l,k,mn,mx,st})=>(
+              <Card key={k} className="p-4">
+                <RangeInput label={l} value={cfg[k]} onChange={c(k)} min={mn} max={mx} step={st} accentColor="violet"/>
+              </Card>
+            ))}
+          </div>
+
+          <button onClick={run} disabled={running}
+            className="bg-violet-600 hover:bg-violet-500 disabled:opacity-50 text-white px-6 py-2.5 rounded-lg font-semibold transition-colors">
+            {running ? 'Simulating…' : 'Run Simulation'}
+          </button>
+
+          {res && (
+            <div className="space-y-5">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                <Stat label="Median Final Bankroll" value={`$${parseInt(res.med).toLocaleString()}`} color="emerald"/>
+                <Stat label="Risk of Ruin"          value={`${res.ruin}%`}   color={parseFloat(res.ruin)>10?'rose':'emerald'}/>
+                <Stat label="Probability of Profit" value={`${res.profitPct}%`} color="blue"/>
+                <Stat label="10th Percentile"       value={`$${parseInt(res.p10).toLocaleString()}`} color="rose"/>
+                <Stat label="90th Percentile"       value={`$${parseInt(res.p90).toLocaleString()}`} color="emerald"/>
+                <Stat label="Average Final"         value={`$${parseInt(res.avg).toLocaleString()}`} color="amber"/>
+              </div>
+              <Card className="p-5">
+                <div className="flex justify-between items-center mb-3">
+                  <h2 className="text-sm font-semibold text-slate-300">Simulated Paths</h2>
+                  <span className="text-xs text-slate-600">Indigo = paths · Gold dashed = median</span>
+                </div>
+                <MCChart paths={res.paths} h={220}/>
+              </Card>
+            </div>
+          )}
+
+          {!res && !running && (
+            <Card className="p-12 text-center">
+              <p className="text-slate-600">Configure parameters and click <strong className="text-slate-400">Run Simulation</strong></p>
+            </Card>
+          )}
+        </div>
+      );
+    }
+
+    // ─── CAPITAL ALLOCATION ───────────────────────────────────────────────────────
+    function CapAlloc({ alloc, setAlloc }) {
+      const assets = [
+        {k:'betting',    label:'Betting Bankroll', color:'bg-blue-500',    icon:'🎯'},
+        {k:'crypto',     label:'Cryptocurrency',   color:'bg-amber-500',   icon:'₿'},
+        {k:'realEstate', label:'Real Estate',       color:'bg-emerald-500', icon:'🏠'},
+        {k:'cash',       label:'Cash & Savings',   color:'bg-slate-400',   icon:'💵'},
+      ];
+      const total = assets.reduce((s,a)=>s+(alloc[a.k]||0),0);
+
+      const upd     = (k,v)=>setAlloc(p=>({...p,[k]:parseFloat(v)||0}));
+      const updTgt  = (k,v)=>setAlloc(p=>({...p,targets:{...p.targets,[k]:parseFloat(v)||0}}));
+
+      return (
+        <div className="space-y-6">
+          <div>
+            <h1 className="text-2xl font-bold text-white">Capital Allocation</h1>
+            <p className="text-slate-500 text-sm mt-1">Manage your total wealth across all asset classes.</p>
+          </div>
+
+          <div className="bg-gradient-to-br from-slate-800 to-slate-800/60 rounded-xl border border-slate-700 p-6">
+            <p className="text-slate-400 text-sm mb-1">Total Portfolio Value</p>
+            <p className="text-5xl font-black text-white mb-4">${fmt(total)}</p>
+            <div className="flex gap-0.5 h-3 rounded-full overflow-hidden mb-3">
+              {assets.map(a=>{
+                const pct = total>0?(alloc[a.k]||0)/total*100:25;
+                return <div key={a.k} className={`${a.color} transition-all`} style={{width:`${pct}%`}} title={`${a.label}: ${pct.toFixed(1)}%`}/>;
+              })}
+            </div>
+            <div className="flex gap-5 flex-wrap">
+              {assets.map(a=>{
+                const pct = total>0?(alloc[a.k]||0)/total*100:0;
+                return (
+                  <div key={a.k} className="flex items-center gap-1.5">
+                    <div className={`w-2.5 h-2.5 rounded-full ${a.color}`}/>
+                    <span className="text-slate-400 text-xs">{a.label.split(' ')[0]}</span>
+                    <span className="text-slate-600 text-xs">{pct.toFixed(1)}%</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {assets.map(a=>{
+              const val = alloc[a.k]||0;
+              const tgt = alloc.targets[a.k]||0;
+              const pct = total>0?val/total*100:0;
+              const diff = pct-tgt;
+              return (
+                <Card key={a.k} className="p-5">
+                  <div className="flex justify-between items-start mb-4">
+                    <div>
+                      <span className="text-3xl">{a.icon}</span>
+                      <p className="text-slate-200 font-semibold mt-1">{a.label}</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-white text-2xl font-bold">${fmt(val)}</p>
+                      <p className="text-slate-500 text-xs">{pct.toFixed(1)}% of portfolio</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-3 mb-3">
+                    <Input label="Current Value ($)" type="number" value={val} onChange={e=>upd(a.k,e.target.value)} className="flex-1"/>
+                    <Input label="Target (%)" type="number" min={0} max={100} value={tgt} onChange={e=>updTgt(a.k,e.target.value)} className="w-24"/>
+                  </div>
+                  <div>
+                    <div className="flex justify-between text-xs text-slate-600 mb-1">
+                      <span>Actual vs Target ({tgt}%)</span>
+                      <span className={diff>1?'text-amber-400':diff<-1?'text-rose-400':'text-emerald-400'}>
+                        {diff>=0?'+':''}{diff.toFixed(1)}% {diff>1?'overweight':diff<-1?'underweight':'on target'}
+                      </span>
+                    </div>
+                    <div className="h-1.5 bg-slate-700 rounded-full overflow-hidden">
+                      <div className={`h-1.5 rounded-full ${a.color} transition-all`} style={{width:`${Math.min(100,tgt>0?pct/tgt*100:0)}%`}}/>
+                    </div>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    // ─── CYCLE BETTING ───────────────────────────────────────────────────────────
+    function CycleBet() {
+      const [cfg, setCfg]   = useState({ capital:1000, mult:2, odds:2.0, steps:8 });
+      const [ladder, setLadder] = useState(null);
+      const [step, setStep] = useState(0);
+      const [hist, setHist] = useState([]);
+
+      function buildLadder() {
+        const { capital,mult,odds,steps } = cfg;
+        const target = capital*mult;
+        const grow   = Math.pow(target/capital, 1/steps);
+        let cap = capital;
+        const L = [];
+        for(let i=0;i<steps;i++){
+          const stepTarget = cap*grow;
+          const profit = stepTarget-cap;
+          const stake  = Math.min(profit/(odds-1), cap*0.35);
+          L.push({ n:i+1, cap:Math.round(cap), stake:parseFloat(stake.toFixed(2)), odds, target:Math.round(stepTarget), status:'PENDING' });
+          cap = stepTarget;
+        }
+        setLadder(L); setStep(0); setHist([]);
+      }
+
+      function win() {
+        if(!ladder||step>=ladder.length) return;
+        const L=[...ladder]; L[step]={...L[step],status:'WIN'};
+        setLadder(L); setHist(h=>[...h,{n:step+1,r:'WIN',stake:ladder[step].stake}]);
+        setStep(s=>s+1);
+      }
+      function loss() {
+        if(!ladder||step>=ladder.length) return;
+        const L=[...ladder]; L[step]={...L[step],status:'LOSS'};
+        setLadder(L); setHist(h=>[...h,{n:step+1,r:'LOSS',stake:ladder[step].stake}]);
+        setStep(ladder.length);
+      }
+      function reset() {
+        if(ladder){ setLadder(ladder.map(s=>({...s,status:'PENDING'}))); setStep(0); setHist([]); }
+      }
+
+      const done = ladder && step>=ladder.length;
+      const W    = hist.filter(h=>h.r==='WIN').length;
+
+      function c(k){ return e=>setCfg(p=>({...p,[k]:parseFloat(e.target.value)||0})); }
+
+      return (
+        <div className="space-y-6">
+          <div>
+            <h1 className="text-2xl font-bold text-white">Cycle Betting Engine</h1>
+            <p className="text-slate-500 text-sm mt-1">Structured ladder progression for systematic betting cycles.</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <Card className="p-5 space-y-4">
+              <h2 className="text-sm font-semibold text-slate-300">Cycle Setup</h2>
+              {[
+                {l:'Starting Capital ($)',   k:'capital', mn:50,   mx:100000, st:50   },
+                {l:'Target Multiplier (×)',  k:'mult',    mn:1.1,  mx:10,     st:0.1  },
+                {l:'Base Odds (decimal)',    k:'odds',    mn:1.05, mx:10,     st:0.05 },
+                {l:'Number of Steps',       k:'steps',   mn:2,    mx:20,     st:1    },
+              ].map(({l,k,mn,mx,st})=>(
+                <div key={k}>
+                  <label className="text-slate-400 text-xs block mb-1">{l}</label>
+                  <input type="number" min={mn} max={mx} step={st} value={cfg[k]} onChange={c(k)}
+                    className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500"/>
+                </div>
+              ))}
+              <button onClick={buildLadder} className="w-full bg-blue-600 hover:bg-blue-500 text-white py-2.5 rounded-lg font-semibold transition-colors">
+                Build Ladder
+              </button>
+            </Card>
+
+            {ladder && (
+              <Card className="p-5">
+                <h2 className="text-sm font-semibold text-slate-300 mb-4">Active Cycle</h2>
+                <div className="grid grid-cols-3 gap-3 mb-5">
+                  <Stat label="Progress" value={`${W}/${ladder.length}`} color="blue"/>
+                  <Stat label="Wins"     value={W} color="emerald"/>
+                  <Stat label="Losses"   value={hist.filter(h=>h.r==='LOSS').length} color="rose"/>
+                </div>
+                {!done ? (
+                  <div className="space-y-3">
+                    <Card className="p-4 text-center bg-slate-700/50">
+                      <p className="text-slate-400 text-xs mb-1">Step {step+1} of {ladder.length}</p>
+                      <p className="text-white text-2xl font-bold">${ladder[step]?.stake.toFixed(2)}</p>
+                      <p className="text-slate-400 text-sm">stake @ {ladder[step]?.odds} odds</p>
+                      <p className="text-slate-600 text-xs mt-1">Target: ${ladder[step]?.target.toLocaleString()}</p>
+                    </Card>
+                    <div className="grid grid-cols-2 gap-3">
+                      <button onClick={win}  className="bg-emerald-600 hover:bg-emerald-500 text-white py-3 rounded-lg font-bold text-lg transition-colors">✓ WIN</button>
+                      <button onClick={loss} className="bg-rose-600 hover:bg-rose-500 text-white py-3 rounded-lg font-bold text-lg transition-colors">✗ LOSS</button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center py-4">
+                    <p className={`text-2xl font-bold mb-3 ${W===ladder.length?'text-emerald-400':'text-rose-400'}`}>
+                      {W===ladder.length ? '🎯 Cycle Complete!' : '💥 Cycle Failed'}
+                    </p>
+                    <p className="text-slate-500 text-sm mb-4">
+                      {W===ladder.length ? `Bankroll reached $${ladder[ladder.length-1].target.toLocaleString()}` : 'Cycle ended with a loss'}
+                    </p>
+                    <button onClick={reset} className="bg-slate-600 hover:bg-slate-500 text-white px-5 py-2 rounded-lg transition-colors">
+                      Reset Cycle
+                    </button>
+                  </div>
+                )}
+              </Card>
+            )}
+          </div>
+
+          {ladder && (
+            <Card className="overflow-x-auto">
+              <table className="w-full text-sm min-w-[500px]">
+                <thead className="bg-slate-700/40">
+                  <tr className="text-slate-500 text-xs uppercase tracking-wider">
+                    <th className="text-center px-4 py-3">Step</th>
+                    <th className="text-right  px-4 py-3">Start Capital</th>
+                    <th className="text-right  px-4 py-3">Stake</th>
+                    <th className="text-right  px-4 py-3">Odds</th>
+                    <th className="text-right  px-4 py-3">Target</th>
+                    <th className="text-center px-4 py-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-700/50">
+                  {ladder.map((row,i)=>(
+                    <tr key={i} className={`${i===step&&!done?'bg-blue-900/20':''} hover:bg-slate-700/20 transition-colors`}>
+                      <td className="px-4 py-3 text-center">
+                        <span className={`inline-flex w-7 h-7 items-center justify-center rounded-full text-xs font-bold
+                          ${row.status==='WIN'?'bg-emerald-600 text-white':row.status==='LOSS'?'bg-rose-600 text-white':i===step&&!done?'bg-blue-600 text-white':'bg-slate-700 text-slate-500'}`}>
+                          {row.n}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-right text-slate-400">${row.cap.toLocaleString()}</td>
+                      <td className="px-4 py-3 text-right text-amber-400 font-semibold">${row.stake.toFixed(2)}</td>
+                      <td className="px-4 py-3 text-right text-blue-400">{row.odds.toFixed(2)}</td>
+                      <td className="px-4 py-3 text-right text-emerald-400">${row.target.toLocaleString()}</td>
+                      <td className="px-4 py-3 text-center">
+                        {row.status==='WIN'    && <span className="text-emerald-400 text-xs font-semibold">WIN ✓</span>}
+                        {row.status==='LOSS'   && <span className="text-rose-400 text-xs font-semibold">LOSS ✗</span>}
+                        {row.status==='PENDING'&& i===step&&!done && <span className="text-blue-400 text-xs font-semibold animate-pulse">ACTIVE</span>}
+                        {row.status==='PENDING'&& i!==step && <span className="text-slate-700 text-xs">pending</span>}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Card>
+          )}
+        </div>
+      );
+    }
+
+    // ─── APP SHELL ────────────────────────────────────────────────────────────────
+    const NAV = [
+      { id:'dashboard', label:'Dashboard',         icon:'📊' },
+      { id:'journal',   label:'Betting Journal',   icon:'📋' },
+      { id:'kelly',     label:'Kelly Calculator',  icon:'🎯' },
+      { id:'ev',        label:'EV Calculator',     icon:'📈' },
+      { id:'monte',     label:'Monte Carlo',       icon:'🎲' },
+      { id:'alloc',     label:'Capital Allocation',icon:'💼' },
+      { id:'cycle',     label:'Cycle Betting',     icon:'🔄' },
+    ];
+
+    function App() {
+      const [view,    setView]    = useState('dashboard');
+      const [open,    setOpen]    = useState(true);
+
+      const [bets, setBets] = useState(()=>{
+        try { return JSON.parse(localStorage.getItem(BETS_KEY))||SAMPLE_BETS; } catch { return SAMPLE_BETS; }
+      });
+      const [bankroll, setBankroll] = useState(()=>parseFloat(localStorage.getItem(BANKROLL_KEY))||10000);
+      const [alloc, setAlloc] = useState(()=>{
+        try { return JSON.parse(localStorage.getItem(ALLOC_KEY))||DEFAULT_ALLOC; } catch { return DEFAULT_ALLOC; }
+      });
+
+      useEffect(()=>{ localStorage.setItem(BETS_KEY, JSON.stringify(bets)); }, [bets]);
+      useEffect(()=>{ localStorage.setItem(BANKROLL_KEY, String(bankroll)); }, [bankroll]);
+      useEffect(()=>{ localStorage.setItem(ALLOC_KEY, JSON.stringify(alloc)); }, [alloc]);
+
+      const content = {
+        dashboard: <Dashboard bets={bets} bankroll={bankroll} setBankroll={setBankroll}/>,
+        journal:   <BettingJournal bets={bets} setBets={setBets} bankroll={bankroll}/>,
+        kelly:     <KellyCalc bankroll={bankroll}/>,
+        ev:        <EVCalc/>,
+        monte:     <MonteCarlo/>,
+        alloc:     <CapAlloc alloc={alloc} setAlloc={setAlloc}/>,
+        cycle:     <CycleBet/>,
+      };
+
+      return (
+        <div className="flex h-screen overflow-hidden bg-slate-950">
+          {/* Sidebar */}
+          <aside className={`${open?'w-56':'w-14'} flex-shrink-0 bg-slate-900 border-r border-slate-800 flex flex-col transition-all duration-300`}>
+            {/* Logo */}
+            <div className="h-14 flex items-center gap-2.5 px-3 border-b border-slate-800 flex-shrink-0">
+              <div className="w-8 h-8 bg-gradient-to-br from-emerald-400 to-blue-500 rounded-lg flex items-center justify-center text-white font-black text-sm flex-shrink-0 select-none">α</div>
+              {open && (
+                <div className="overflow-hidden">
+                  <p className="text-white font-bold text-sm leading-tight">AlphaBet.ai</p>
+                  <p className="text-slate-600 text-xs">Capital Manager</p>
+                </div>
+              )}
+            </div>
+
+            {/* Nav */}
+            <nav className="flex-1 overflow-y-auto p-1.5 space-y-0.5">
+              {NAV.map(item=>(
+                <button key={item.id} onClick={()=>setView(item.id)} title={!open?item.label:undefined}
+                  className={`w-full flex items-center gap-2.5 px-2.5 py-2.5 rounded-lg text-sm transition-colors ${view===item.id?'bg-emerald-600/20 text-emerald-400':'text-slate-400 hover:text-white hover:bg-slate-800'}`}>
+                  <span className="text-base flex-shrink-0 w-5 text-center">{item.icon}</span>
+                  {open && <span className="truncate text-left">{item.label}</span>}
+                </button>
+              ))}
+            </nav>
+
+            {/* Toggle */}
+            <div className="p-2 border-t border-slate-800">
+              <button onClick={()=>setOpen(o=>!o)}
+                className="w-full flex items-center justify-center py-2 text-slate-600 hover:text-slate-300 rounded-lg hover:bg-slate-800 transition-colors text-xs">
+                {open ? '◀ Collapse' : '▶'}
+              </button>
+            </div>
+          </aside>
+
+          {/* Main */}
+          <main className="flex-1 overflow-y-auto bg-slate-950">
+            <div className="p-6 max-w-6xl mx-auto">
+              {content[view]}
+            </div>
+          </main>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+  </script>
+</body>
+</html>
