@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="80" fill="#020617"/>
+  <rect x="40" y="40" width="432" height="432" rx="60" fill="#0f172a"/>
+  <!-- Chart bars -->
+  <rect x="80" y="280" width="60" height="152" rx="6" fill="#3b82f6"/>
+  <rect x="160" y="220" width="60" height="212" rx="6" fill="#6366f1"/>
+  <rect x="240" y="160" width="60" height="272" rx="6" fill="#8b5cf6"/>
+  <rect x="320" y="200" width="60" height="232" rx="6" fill="#3b82f6"/>
+  <rect x="400" y="140" width="32" height="292" rx="6" fill="#10b981"/>
+  <!-- Trend line -->
+  <polyline points="110,270 190,210 270,150 350,190 416,130"
+    stroke="#f59e0b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <!-- Dollar sign -->
+  <text x="256" y="108" font-family="Arial, sans-serif" font-size="72" font-weight="bold"
+    fill="#f59e0b" text-anchor="middle">$</text>
+</svg>
