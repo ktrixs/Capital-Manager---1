@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">AlphaBet Syndicate Platform</string>
+    <string name="title_activity_main">AlphaBet Syndicate Platform</string>
+    <string name="package_name">com.alphabetsyndicate.platform</string>
+    <string name="custom_url_scheme">com.alphabetsyndicate.platform</string>
+</resources>
