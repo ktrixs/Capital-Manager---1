@@ -9,11 +9,14 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@capacitor/android": "^8.1.0",
+    "@capacitor/cli": "^8.1.0",
+    "@capacitor/core": "^8.1.0",
     "@google/genai": "^1.41.0",
+    "lucide-react": "^0.570.0",
     "react": "^19.2.4",
-    "recharts": "^3.7.0",
     "react-dom": "^19.2.4",
-    "lucide-react": "^0.570.0"
+    "recharts": "^3.7.0"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",
