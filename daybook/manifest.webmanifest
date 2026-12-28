@@ -1,0 +1,21 @@
+{
+  "name": "Day Book",
+  "short_name": "Day Book",
+  "description": "A journal for sports bets, casino sessions and crypto trades, with an honest running total.",
+  "id": "./",
+  "start_url": "./#app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f1f4f3",
+  "theme_color": "#1f4e8c",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Add an entry", "short_name": "Add entry", "url": "./#app" }
+  ]
+}
