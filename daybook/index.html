@@ -476,7 +476,7 @@ a{color:var(--ac)}
       <div class="feat"><h3>Bets <small>per bet</small></h3><p>Record the platform, legs, stake, odds and result, or run a rollover step by step. Add bet tags, mistake tags like <em>chased</em> or <em>tilt</em>, and a note on why you placed it. The form shows your P/L before you save.</p></div>
       <div class="feat"><h3>Calendar <small>7 + 1 columns</small></h3><p>Each day shows its profit or loss and number of bets, green or red. The eighth column adds up each week.</p></div>
       <div class="feat"><h3>Edge <small>95% interval</small></h3><p>Groups your bets by platform, tag, number of legs or odds band, then gives a verdict on each group based on its yield:</p>
-        <div class="verd"><span class="pill pw">Positive edge</span><span class="pill pm">Marginal</span><span class="pill pl">Negative edge</span><span class="pill pn">Not enough data</span></div></div>
+        <div class="verd"><span class="pill pw">Positive edge</span><span class="pill pm">No clear edge</span><span class="pill pl">Negative edge</span><span class="pill pn">Not enough data</span></div></div>
       <div class="feat"><h3>Limits <small>your rules</small></h3><p>Set a daily loss limit, a normal stake, a maximum number of legs and a monthly staking limit. See how much room you have left today and which days broke a rule.</p></div>
       <div class="feat"><h3>Crypto <small>any coin</small></h3><p>Log buys, sells and transfers of any coin with fees and where it is held. Holdings show your average cost, realised P/L and unrealised P/L at live prices.</p></div>
     </div>
@@ -560,12 +560,14 @@ a{color:var(--ac)}
 
 <section id="dash">
   <div id="perDash"></div>
+  <div class="note warn hide" id="fxAsk"></div>
   <div class="lim hide" id="limBar">
     <div class="lim-h"><span id="limTxt"></span><strong id="limPct" data-nk="lim"></strong></div>
     <div class="lim-t" id="limTrack" role="progressbar" aria-label="Today's loss against your daily limit" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="limFill"></i><i id="limWait"></i></div>
     <div class="mut sm" id="limSub"></div>
   </div>
   <div id="limLate"></div>
+  <div class="note hide" id="ccyAsk"></div>
   <button class="dayl hide" id="dashDay"></button>
   <div id="fund">
     <div class="lim fundb" id="fundBar">
@@ -578,10 +580,10 @@ a{color:var(--ac)}
           <div><label for="gA">Target amount</label><input type="number" id="gA" name="goal-amount" min="0" step="any" inputmode="decimal"></div>
           <div><label for="gC">Currency</label><select id="gC" name="goal-currency"><option>USD</option><option>RWF</option></select></div>
           <div><label for="gD">Reach it by (optional)</label><input type="month" id="gD" name="goal-date"></div>
-          <div><label for="gX">Other savings for it</label><input type="number" id="gX" name="goal-other-savings" min="0" step="any" inputmode="decimal" placeholder="bank, cash…"></div>
+          <div><label for="gX">Other savings for it</label><input type="number" id="gX" name="goal-other-savings" min="0" step="any" inputmode="decimal" placeholder="bank, cash at home…"></div>
           <div><label for="gXc">Currency</label><select id="gXc" name="goal-other-currency"><option>USD</option><option>RWF</option></select></div>
         </div>
-        <div class="note">The goal counts your crypto at live prices, money you've taken out of crypto into the fund (logged on the Crypto page), plus any other savings you enter here. Don't enter the same money in both places. Betting and casino results are shown beside it, not added to it: they only reach the fund when you actually move the money.</div>
+        <div class="note">The goal counts your crypto at live prices, the cash still on the exchange going by your log (top-ups and sells, minus buys and money out), money you've taken out of crypto into the fund (logged on the Crypto page), plus any other savings you enter here. Don't enter the same money in both places. Betting and casino results are shown beside it, not added to it: they only reach the fund when you actually move the money.</div>
       </details>
     </div>
     <div class="gr g4" id="fundTiles" style="margin-top:9px"></div>
@@ -625,11 +627,11 @@ a{color:var(--ac)}
       <div><label for="jM">Description (free text)</label><input id="jM" name="market" placeholder="e.g. Arsenal to win"></div>
       <div><label for="jS">Stake</label><input type="number" id="jS" name="stake" min="0" step="any" inputmode="decimal"><div class="gw hide" id="gwS" role="status"></div></div>
       <div><label for="jC">Currency</label><select id="jC" name="currency"></select><input id="jCc" name="currency-custom" class="hide" style="margin-top:5px" placeholder="Code, e.g. KES" maxlength="6" autocapitalize="characters" aria-label="Custom currency code"></div>
-      <div id="jRtW"><label for="jRt" id="jRtL">Rate (per 1 USD)</label><input type="number" id="jRt" name="rate" min="0" step="any" inputmode="decimal"></div>
-      <div><label for="jO">Odds</label><input type="number" id="jO" name="odds" min="1" step="any" inputmode="decimal"></div>
-      <div class="spo"><label for="jCl">Closing odds (at kickoff)</label><input type="number" id="jCl" name="closing-odds" min="1" step="any" inputmode="decimal" placeholder="optional"><div class="mut sm" id="jClN"></div></div>
+      <div id="jRtW"><label for="jRt" id="jRtL">Rate (per 1 USD)</label><input type="number" id="jRt" name="rate" min="0" step="any" inputmode="decimal"><div class="mut sm hide" id="jRtH" style="margin-top:4px"></div></div>
+      <div><label for="jO">Odds</label><input type="text" data-dec id="jO" name="odds" min="1" step="any" inputmode="decimal"></div>
+      <div class="spo"><label for="jCl">Closing odds (at kickoff)</label><input type="text" data-dec id="jCl" name="closing-odds" min="1" step="any" inputmode="decimal" placeholder="optional"><div class="mut sm" id="jClN"></div></div>
       <div><label for="jR">Result</label><select id="jR" name="outcome"><option value="PENDING">Pending (not settled)</option><option value="WON">Won</option><option value="LOST">Lost</option><option value="CASHOUT">Cashed out</option><option value="VOID">Void</option></select></div>
-      <div><label for="jY">Payout</label><input type="number" id="jY" name="payout" min="0" step="any" inputmode="decimal" placeholder="auto from odds"><div class="gw hide" id="gwY" role="status"><span id="gwYt"></span><button class="xs" id="gwYb" type="button">Work it out from the odds</button></div></div>
+      <div><label for="jY" id="jYL">Payout (stake included)</label><input type="number" id="jY" name="payout" min="0" step="any" inputmode="decimal" placeholder="auto from odds"><div class="gw hide" id="gwY" role="status"><span id="gwYt"></span><button class="xs" id="gwYb" type="button">Work it out from the odds</button></div></div>
       <div><label for="jB">Bet ID (optional)</label><input id="jB" name="bet-id" autocomplete="off" placeholder="from your bet slip"></div>
     </div>
     <details id="jMore" style="margin-top:9px"><summary>More options: event details, free bet, boost, voided legs</summary>
@@ -639,7 +641,7 @@ a{color:var(--ac)}
         <div><label class="chk" for="jF"><input type="checkbox" id="jF" name="free-bet"> Free bet</label><div class="mut sm">Stake counts as 0. Profit is the winnings only.</div></div>
         <div><label for="jBo">Boost % (on winnings)</label><input type="number" id="jBo" name="boost" min="0" step="any" inputmode="decimal" placeholder="e.g. 10"></div>
         <div><label for="jLv">Legs voided</label><input type="number" id="jLv" name="legs-voided" min="0" step="1" inputmode="numeric" placeholder="0"></div>
-        <div id="jAoW" class="hide"><label for="jAo">Odds after voided legs</label><input type="number" id="jAo" name="adjusted-odds" min="1" step="any" inputmode="decimal" placeholder="from your bet slip"></div>
+        <div id="jAoW" class="hide"><label for="jAo">Odds after voided legs</label><input type="text" data-dec id="jAo" name="adjusted-odds" min="1" step="any" inputmode="decimal" placeholder="from your bet slip"></div>
       </div>
     </details>
     <div class="warn hide" id="jWarn" role="status"></div>
@@ -662,10 +664,10 @@ a{color:var(--ac)}
         <div><label for="roP">Platform</label><select id="roP" name="rollover-platform"></select></div>
         <div><label for="roPr">Product</label><select id="roPr" name="rollover-product"><option>Sports</option><option>Casino</option><option>Crypto</option></select></div>
         <div><label for="roM">Name</label><input id="roM" name="rollover-name" placeholder="10-step rollover"></div>
-        <div><label for="roS">Starting stake</label><input type="number" id="roS" name="rollover-stake" min="0" step="any"></div>
+        <div><label for="roS">Starting stake</label><input type="number" inputmode="decimal" id="roS" name="rollover-stake" min="0" step="any"></div>
         <div><label for="roC">Currency</label><select id="roC" name="rollover-currency"></select></div>
         <div><label for="roN">Steps</label><input type="number" id="roN" name="rollover-steps" min="2" max="50" step="1" value="10"></div>
-        <div><label for="roO">Odds per step (target)</label><input type="number" id="roO" name="rollover-odds" min="1.01" step="any" placeholder="e.g. 1.50"></div>
+        <div><label for="roO">Odds per step (target)</label><input type="text" data-dec inputmode="decimal" id="roO" name="rollover-odds" min="1.01" step="any" placeholder="e.g. 1.50"></div>
       </div>
       <div class="note" id="roPrev"></div>
       <div class="row" style="margin-top:9px"><div style="flex:1"></div><button class="p" id="roStart">Start rollover</button></div>
@@ -703,7 +705,7 @@ a{color:var(--ac)}
       <select id="evBy" name="group-by" style="width:auto"><option value="platform">Platform</option><option value="tag">Bet tag</option>
         <option value="mistake">Mistake tag</option><option value="legs">Number of legs</option><option value="odds">Odds range</option>
         <option value="sport">Sport</option><option value="league">League / tournament</option><option value="market">Market</option><option value="pick">Whose pick</option><option value="live">Live vs pre-match</option><option value="stake">Stake size</option><option value="game">Casino game</option></select></div>
-    <div class="note">Yield is your profit or loss divided by the total you staked. The verdict uses a 95% confidence range around that yield. A group needs at least 12 bets before it gets a verdict; below that it says <em>not enough data</em> and shows how many it has. With fewer bets, one lucky or unlucky result can swing the yield too much to call. Monthly roll-ups are left out of every grouping except Platform.</div>
+    <div class="note">Yield is your profit or loss divided by the total you staked. The verdict uses a 95% confidence range around that yield. A group needs at least 12 bets before it gets a verdict, and more when its odds are long: fifteen lost bets at odds of 25 are normal bad luck, not proof. Until then it says <em>not enough data</em> or <em>too early to tell</em>. Monthly roll-ups are left out of every grouping except Platform.</div>
   </div>
   <div class="card" style="margin-top:9px" id="evTab"></div>
 </section>
@@ -759,7 +761,7 @@ a{color:var(--ac)}
 <section id="rep" class="hide">
   <div class="gr g2" id="repTop" style="margin-top:12px">
     <div><h2 style="margin-top:0">By platform <span class="mut sm">includes monthly roll-ups</span></h2><div class="card" id="rPlat"></div></div>
-    <div><h2 style="margin-top:0">By bet tag</h2><div class="card" id="rTag"></div></div>
+    <div><h2 style="margin-top:0">By bet tag <span class="mut sm">a bet with two tags counts in both rows</span></h2><div class="card" id="rTag"></div></div>
   </div>
   <h2>Closing odds <span class="mut sm">your price against the price at kickoff</span></h2>
   <div class="gr g4" id="clvKpi"></div>
@@ -857,7 +859,7 @@ a{color:var(--ac)}
       <div><label for="rcCode">Add a currency</label><input id="rcCode" name="new-currency-code" placeholder="Code, e.g. KES" maxlength="6" style="width:130px"></div>
       <div><label for="rcRate">Units per 1 USD</label><input type="number" id="rcRate" name="new-currency-rate" step="any" min="0" inputmode="decimal" style="width:130px"></div>
       <button id="rcAdd">Add currency</button></div>
-    <div class="note">New Stake bets get the real rate of the day, which Day Book looks up. In other currencies new bets start from these rates or, when it is newer, from the rate of your last bet in that currency. You can change the rate on any bet when you log it. Each saved bet keeps the rate it was logged with, so changing a rate here does not rewrite your history. All totals are worked out in USD.</div></div>
+    <div class="note">New Stake bets get the real rate of the day, which Day Book looks up. In other currencies new bets start from these rates or, when it is newer, from the rate of your last bet in that currency. You can change the rate on any bet when you log it. Each saved bet keeps the rate it was logged with, so changing a rate here does not change your past bets: a franc bet keeps its dollars when totals show in USD, and its francs when they show in RWF. Results carried over use the rate set here.</div></div>
   <h2>Results carried over</h2>
   <div class="card" id="opTab"></div>
   <div class="note hide" id="opWarn" style="background:var(--wnb);color:var(--wn)"></div>
@@ -970,7 +972,7 @@ function DEMO(){
       {id:"t5",date:"2026-09-10",asset:"XRP",side:"BUY",qty:150,price:0.58,fee:0.1,where:"Binance"},
       {id:"t6",date:"2026-10-01",asset:"XRP",side:"MOVE",qty:100,price:0,fee:0.2,where:"Binance",to:"Wallet"},
       {id:"t7",date:"2026-10-04",asset:"XRP",side:"BUY",qty:80,price:0.71,fee:0.1,where:"Binance"}],
-  plan:{amt:100,ccy:"USD",start:"2026-07",tops:[{id:"u1",date:"2026-07-01",amt:100,ccy:"USD",rate:1},{id:"u2",date:"2026-08-02",amt:100,ccy:"USD",rate:1},
+  plan:{amt:100,ccy:"USD",start:"2026-07",tops:[{id:"u1",date:"2026-07-01",amt:850,ccy:"USD",rate:1,note:"First deposit"},{id:"u2",date:"2026-08-02",amt:100,ccy:"USD",rate:1},
    {id:"u3",date:"2026-09-01",amt:145000,ccy:"RWF",rate:1450,note:"MoMo to Binance"},{id:"u4",date:"2026-10-03",amt:60,ccy:"USD",rate:1}]},
   cryLim:{maxVal:1500,maxShare:40,stable:false}};
 }
@@ -1046,34 +1048,39 @@ function clearSent(m,seq){["up","del"].forEach(function(k){Object.keys(m[k]).for
  Object.keys(m.keys).forEach(function(k){if(m.keys[k]<=seq)delete m.keys[k]})}
 /* ids made by uid() start with the moment they were made */
 function madeAt(r){return idTime(r.id)||(r.run?idTime(r.run+"0"):0)}      /* a bet logged by its bet ID carries the run that added it instead */
-function lastMove(r){return +r.chg||madeAt(r)}
+function lastMove(r){return r.rtAt&&!byOldApp(r)?Math.max(+r.resAt||0,+r.edAt||0)||madeAt(r):+r.chg||madeAt(r)}      /* a corrected rate doesn't bring a deleted bet back */
 function idTime(id){var t=/^[0-9a-z]{9,}/.test(id)?parseInt(id.slice(0,8),36):0;return t>1.5e12&&t<Date.now()+1728e5?t:0}
 /* The two halves of a bet: its result, and everything else. resAt and edAt say when each half last changed, so a note saved on
-   one device and a result saved on another are both kept */
-var RESF=["outcome","payout","basePayout","settledOn","legsVoid","adjOdds"],WORKF=["chg","resAt","edAt","editedOn","baseCcy","baseStake","basePayout"];
+   one device and a result saved on another are both kept. rtAt does the same for the exchange rate: correcting it is no change of the bet */
+var RESF=["outcome","payout","basePayout","settledOn","legsVoid","adjOdds"],WORKF=["chg","resAt","edAt","rtAt","editedOn","baseCcy","baseStake","basePayout"];
 /* a pasted result can fill in a bet ID, odds or a day that were missing. That is not a change of the details */
 function filled(k,o,b){return k==="betId"?!o.betId:k==="odds"?!(o.odds>0):k==="date"||k==="dg"?!!o.dg&&!b.dg:false}
-function markHalves(b,was,now){var o=null,h={r:0,e:0},res=true,ed=true;try{o=was?JSON.parse(was):null}catch(e){}
+function markHalves(b,was,now){var o=null,h={r:0,e:0},res=true,ed=true,rt=false;try{o=was?JSON.parse(was):null}catch(e){}
  if(o){var ks=Object.keys(Object.assign({},o,b)).filter(function(k){return WORKF.indexOf(k)<0&&JSON.stringify(o[k])!==JSON.stringify(b[k])}),wait=!settled(o)&&!settled(b);
   /* a payout that is only worked out again after a new stake or odds is no new result either */
   var auto=o.outcome===b.outcome&&paidAsDue(o)&&paidAsDue(b);
   h=halves(o);res=ks.some(function(k){return RESF.indexOf(k)>=0&&!(k==="payout"&&auto)&&!(wait&&(k==="legsVoid"||k==="adjOdds"))});
-  ed=!res||ks.some(function(k){return RESF.indexOf(k)<0&&!filled(k,o,b)})}
+  rt=ks.indexOf("rate")>=0;ed=!res&&!(rt&&ks.length===1)||ks.some(function(k){return RESF.indexOf(k)<0&&k!=="rate"&&!filled(k,o,b)})}
+ if(rt)b.rtAt=now;else if(o&&o.rtAt)b.rtAt=o.rtAt;else delete b.rtAt;
  /* the half that didn't change keeps its own time */
  if(res||h.r)b.resAt=res?now:h.r;else delete b.resAt;if(ed||h.e)b.edAt=ed?now:h.e;else delete b.edAt}
-function byOldApp(b){return (+b.chg||0)>Math.max(+b.resAt||0,+b.edAt||0)}      /* last changed by an older version of the app, which didn't keep the halves apart */
+function byOldApp(b){return (+b.chg||0)>Math.max(+b.resAt||0,+b.edAt||0,+b.rtAt||0)}      /* last changed by an older version of the app, which didn't keep the halves apart */
 function halves(b){var c=+b.chg||0,r=+b.resAt||0,e=+b.edAt||0;if(byOldApp(b)){e=c;if(settled(b)||b.settledOn)r=c}return {r:r,e:e}}
 /* one bet out of two copies of it. w: the copy that was changed last, o: the other one. Without better knowledge w wins,
    except that a bet still waiting never replaces one that has a result. An older version of the app may have taken a result back that it knew: then w wins */
-function joinBet(w,o){var a=halves(w),b=halves(o),R=b.r>a.r||(b.r===a.r&&!settled(w)&&settled(o))?o:w,D=b.e>a.e?o:w;
+function joinBet(w,o){var a=halves(w),b=halves(o),q=(+w.rtAt||0)-(+o.rtAt||0),Q=q>0?w:q<0?o:null,R=b.r>a.r||(b.r===a.r&&!settled(w)&&settled(o))?o:w,D=b.e>a.e?o:w;
  if(R===o&&!settled(w)&&settled(o)&&byOldApp(w)&&!((+o.resAt||0)>(+w.resAt||0)))R=w;
- if(R===D)return R;
+ if(Q&&(Q===D||Q.ccy!==D.ccy||Q.rate===D.rate))Q=null;      /* Q: the copy whose rate was corrected last, when that isn't the one with the details */
+ if(R===D&&!Q)return R;
  var g=Object.assign({},D),due=paidAsDue(R),d0=dueBack(R),d1,t;
  RESF.forEach(function(k){if((k==="legsVoid"||k==="adjOdds")&&(!settled(R)||(!settled(D)&&D.legsVoid>0&&!(R.legsVoid>0))))return;if(R[k]===undefined)delete g[k];else g[k]=R[k]});
  if(!g.betId&&R.betId)g.betId=R.betId;if(!(g.odds>0)&&R.odds>0)g.odds=R.odds;if(g.dg&&!R.dg){g.date=R.date;delete g.dg}
  /* the details may have another stake, other odds or another currency: a payout that came from those is worked out again */
  d1=dueBack(g);if(due&&d1!=null){if(Math.abs(d1-d0)>1e-6)g.payout=r2(d1)}else if(g.ccy!==R.ccy&&g.stake!==R.stake)g.payout=r2((R.payout||0)/erate(R)*erate(g));
- g.resAt=Math.max(a.r,b.r);g.edAt=Math.max(a.e,b.e);t=Math.max(+w.chg||0,+o.chg||0)+1;g.chg=t;if(g.resAt>g.edAt)g.resAt=t;else g.edAt=t;
+ if(Q)g.rate=Q.rate;
+ g.resAt=Math.max(a.r,b.r);g.edAt=Math.max(a.e,b.e);t=Math.max(+w.chg||0,+o.chg||0)+1;g.chg=t;q=Math.max(+w.rtAt||0,+o.rtAt||0);if(q)g.rtAt=q;
+ if(q>Math.max(g.resAt,g.edAt))g.rtAt=t;else if(g.resAt>g.edAt)g.resAt=t;else g.edAt=t;
+ if(!g.resAt)delete g.resAt;if(!g.edAt)delete g.edAt;
  return stamp(g)}
 /* C: the account's copy. L: this device's copy. m: what changed here and is not in C yet.
    o.known: L matched the account before those changes. o.at: when C was saved.
@@ -1136,14 +1143,17 @@ function heldBack(){var k="daybook_held_"+USER.id,h=null;try{h=JSON.parse(ls(k)|
 function keepDoc(m,T){TXT=docText(S,T);BASE=T;m.fp=printOf(TXT);var a=lsPut(KEYS.own,TXT),b=lsPut(SYK,JSON.stringify(m));SY.full=!(a&&b)}
 /* o.quiet: only live coin prices changed. They are kept here but are no reason to upload the journal.
    o.adopt: nothing changed here, another tab saved: take its copy in. o.at: the moment to note for what is deleted */
+/* a Stake row's id holds its dollars. When its rate was corrected since, a deleted row is also remembered by today's dollars, so the same page doesn't offer it as new */
+function goneAs(id,txt){var p=id.split(":"),b=null,d;try{b=JSON.parse(txt)}catch(e){}if(p[0]!=="s"||p.length!==7||!b||!(b.stake>0))return "";
+ d=b.stake/erate(b);if(!(Math.abs(d/p[5]-1)>.01))return "";p[5]=r4(d);return "bets/"+p.join(":")}
 function save(o){o=o||{};
  if(MODE!=="own"){ls(KEYS[MODE],JSON.stringify(S));return}
  fixIds(S);if(!S.gone||typeof S.gone!=="object")S.gone={};
  var cur=ls(KEYS.own),T=textsOf(S),B0=BASE||textsOf(BLANK()),df=diffOf(B0,T),now=o.at||Date.now(),lists={};
  /* a changed entry, or a deleted one that is put back, carries the moment it happened: between two devices the later change wins */
- df.up.forEach(function(x){var k=x[0]+"/"+x[1],bk=!!S.gone[k];if(x[2]&&!bk)return;delete S.gone[k];
+ df.up.forEach(function(x){var k=x[0]+"/"+x[1],bk=!!S.gone[k];if(x[2]&&!bk)return;delete S.gone[k];if(bk&&x[0]==="bets"){bk=goneAs(x[1],T.l.bets[x[1]]);if(bk)delete S.gone[bk];bk=true}
   var h=lists[x[0]]=lists[x[0]]||byId(recs(S,x[0]));if(x[0]==="bets")markHalves(h[x[1]],B0.l.bets[x[1]]||(bk?JSON.stringify(h[x[1]]):undefined),now);h[x[1]].chg=now;T.l[x[0]][x[1]]=JSON.stringify(h[x[1]])});
- df.del.forEach(function(x){S.gone[x[0]+"/"+x[1]]=now});
+ df.del.forEach(function(x){S.gone[x[0]+"/"+x[1]]=now;var k=x[0]==="bets"&&goneAs(x[1],B0.l.bets[x[1]]);if(k)S.gone[k]=now});
  function loud(){if(o.quiet||o.adopt)df.keys=df.keys.filter(function(k){return k!=="prices"&&k!=="pxMeta"&&k!=="coins"})}loud();
  if(!SY.full&&cur!==null&&cur!==TXT){             /* another tab saved since: put this change on top of its copy */
   var D=null,mine=S;try{D=JSON.parse(cur)}catch(e){}
@@ -1277,7 +1287,19 @@ function fxR(v){return v>=100?Math.round(v*10)/10:r4(v)}
 function fxAll(){if(!FXD){try{FXD=JSON.parse(ls(FXK))}catch(e){}FXD=FXD||{}}return FXD}
 function fxSet(c,days,no){fxAll()[c]={at:Date.now(),d:days||{},no:no?1:0};ls(FXK,JSON.stringify(FXD))}
 /* that day's rate, or the last one up to a week before it; 0 when it isn't known */
-function fxDay(c,day){var x=fxAll()[c],t=dayTs(day),i=0,v;if(x&&x.d&&t>0)for(;i<8;i++){v=+x.d[ymd(t-i*864e5)];if(v>0)return fxR(v)}return 0}
+function fxDay(c,day){var x=fxAll()[c],t=dayTs(day),i=0,j,v,w,a,m;if(!(x&&x.d&&t>0))return 0;
+ for(;i<8;i++){v=+x.d[ymd(t-i*864e5)];if(!(v>0))continue;
+  /* a price far from the days around it is a slip of the source (27 Dec 2026 was 5% too low), so the middle one of those days is used */
+  for(a=[],j=-2;j<3;j++){w=+x.d[ymd(t-(i+j)*864e5)];if(w>0)a.push(w)}m=medOf(a);if(a.length%2===0){a.sort(function(p,q){return p-q});j=a.length/2;m=v-a[j-1]<=a[j]-v?a[j-1]:a[j]}return fxR(a.length>2&&Math.abs(v/m-1)>.025?m:v)}
+ return 0}
+/* the source's own figure for that day */
+function fxRaw(c,day){var x=fxAll()[c],t=dayTs(day),i=0,v;if(x&&x.d&&t>0)for(;i<8;i++){v=+x.d[ymd(t-i*864e5)];if(v>0)return v}return 0}
+/* Stake shows old bets at the rate of the day you look: for imported and pasted bets that is the day they were read */
+function readOn(b){var t=b.run&&!b.imported?idTime(b.run+"0"):0;return b.imported||(t?ymd(t):b.date)}
+/* far from the real rate of that day? On the days around a real jump, both the old and the new rate are fine */
+function rtOff(c,v,m,day){var w=fxRaw(c,day);return m>0&&v>0&&Math.abs(v/m-1)>.04&&!(w>0&&Math.abs(v/w-1)<=.04)}
+/* the newest real rate there is, however old: still better than the rate of your last bet, which may be a wrong one */
+function fxLast(c){var x=fxAll()[c],k=x&&x.d?Object.keys(x.d).sort().pop():"";return k?{v:fxDay(c,k),d:k}:null}
 /* the currencies Stake shows these bets in. Francs keep the rate you set */
 function fxWant(l){var o={};l.forEach(function(b){var c=b.ccy;if(c&&c!=="USD"&&c!=="USDT"&&c!=="RWF"&&!o[c]&&brandOf(b.platform).k==="Stake")o[c]=1});return Object.keys(o)}
 /* true when there is something new to show. One request a day for each currency; without an answer Day Book goes on with what it has */
@@ -1286,18 +1308,32 @@ function fxLoad(c){var x=fxAll()[c],n=Date.now();if(FXB[c])return FXB[c];
  FXT[c]=n;return FXB[c]=timeout(window.fetch("https://api.coingecko.com/api/v3/coins/tether/market_chart?vs_currency="+encodeURIComponent(c.toLowerCase())+"&days=180&interval=daily",{headers:{accept:"application/json"}})
    .then(function(r){if(r.status===400||r.status===404)return {};if(!r.ok)throw new Error("error "+r.status);return r.json()}),12000)
   .then(function(j){var days={},p=(j&&j.prices)||[];p.forEach(function(q){var k=new Date(q[0]).toISOString().slice(0,10);if(!days[k]&&q[1]>0)days[k]=fxR(q[1])});
-   fxSet(c,p.length?days:x&&x.d,!p.length);return p.length>0}).catch(function(){return false})
+   if(!p.length)return fxAlt(c,1);fxSet(c,Object.assign({},x&&x.d,days));return true},function(){return fxAlt(c)}).catch(function(){return false})
   .then(function(v){delete FXB[c];return v})}
+/* the second source, for when the first one doesn't answer or doesn't know the currency: a small public file with the rates of each day.
+   It is asked for today and for the days of your bets that have no real rate yet, one file for a week */
+var FXA="https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@";
+function fxAlt(c,sure){var T=new Date().toISOString().slice(0,10),x=fxAll()[c],need=[T],last="";
+ S.bets.map(function(b){return b.ccy===c&&brandOf(b.platform).k==="Stake"?readOn(b):""}).filter(function(d,i,a){return /^\d{4}-\d\d-\d\d$/.test(d)&&d>="2024-03-10"&&d<T&&a.indexOf(d)===i&&!fxDay(c,d)}).sort()
+  .forEach(function(d){if(last&&dayTs(d)-dayTs(last)<7.5*864e5)return;last=d;need.splice(1,0,d)});
+ /* 1: stored, 0: that day has no file, -1: the file is there but not this currency */
+ function one(d,k,to){return timeout(window.fetch(FXA+d+"/v1/currencies/usd.min.json"),12000).then(function(r){if(r.status===404)return k?one(ymd(dayTs(d)-864e5),k-1,to||d):0;if(!r.ok)throw new Error("error "+r.status);
+  return timeout(r.json(),12000).then(function(j){var v=+((j&&j.usd)||{})[c.toLowerCase()],h={};if(!(v>0))return -1;h[d]=h[to||d]=fxR(v);fxSet(c,Object.assign({},(fxAll()[c]||{}).d,h));return 1})})}
+ return one(T,3).then(function(v){if(v<1){fxSet(c,x&&x.d,v<0&&sure);return false}
+  var n=0;need.slice(1,60).reduce(function(p,d){return p.then(function(){return one(d,3).then(function(v){if(v>0)n++})})},Promise.resolve()).catch(function(){}).then(function(){if(n)fxCame(c)});return true})}
 /* what the add form starts with: today's real rate when it is known. Otherwise the rate you set under Exchange rates or, when you have
    logged a bet in that currency since, that bet's rate. Rwandan francs keep the rate you set */
-function formRate(c){if(c==="USD"||c==="RWF")return rateOf(c);var m=fxDay(c,today()),set=(S.rateAt||{})[c]||"",l=null;if(m)return m;
+function formRate(c){if(c==="USD"||c==="RWF")return rateOf(c);var m=fxDay(c,today()),set=(S.rateAt||{})[c]||"",l=null,z;if(m)return m;z=fxLast(c);if(z&&z.d>=set)return z.v;
  S.bets.forEach(function(b){if(b.ccy===c&&b.rate>0&&!roll(b)&&(!l||b.date+(b.time||"")>=l.date+(l.time||"")))l=b});
  return l&&l.date>=set?l.rate:rateOf(c)}
 function erate(b){return b.rate>0?b.rate:rateOf(b.ccy)}   /* the rate this bet was logged with */
-function faceU(b){return b.stake/erate(b)}                 /* stake at face value, in USD */
+function vrate(b){return S.disp==="RWF"&&b.ccy==="RWF"?rateOf("RWF"):erate(b)}
+function faceU(b){return b.stake/vrate(b)}                 /* stake at face value, in USD */
+function ownU(b){return b.free?0:b.stake/erate(b)}       /* the same in whatever currency your totals show, for the checks */
 function sU(b){return b.free?0:faceU(b)}                   /* money actually risked: a free bet risks nothing */
+function r6(v){return Math.round(v*1e6)/1e6}
 function r4(v){return Math.round(v*1e4)/1e4}
-function stamp(b){b.rate=erate(b);b.baseCcy="USD";b.baseStake=r4(sU(b));b.basePayout=r4((b.payout||0)/b.rate);return b}
+function stamp(b){b.rate=erate(b);b.baseCcy="USD";b.baseStake=r4(b.free?0:b.stake/b.rate);b.basePayout=r4((b.payout||0)/b.rate);return b}
 /* payout of a winning bet from its odds: boost applies to the winnings; a free bet does not return its stake */
 function autoPay(stake,odds,o){o=o||{};
  if(o.legsVoid>0&&o.legs&&o.legsVoid>=o.legs)return o.free?0:stake;
@@ -1310,13 +1346,16 @@ function dueBack(b){var o=b.outcome;return o==="WON"?autoPay(b.stake,b.odds,optO
 function paidAsDue(b){var d=dueBack(b);return d!=null&&Math.abs(d-(b.payout||0))<=Math.max(b.ccy==="RWF"||b.ccy==="NGN"?1:.011,b.stake*.005)+1e-9}
 function M(u){var d=S.disp==="RWF",v=d?u*(S.fx||1471):u;if(Math.abs(v)<(d?0.5:0.005))v=0;
  return (v<0?"-":"")+(d?"RWF ":"$")+Math.abs(v).toLocaleString(undefined,{minimumFractionDigits:d?0:2,maximumFractionDigits:d?0:2})}
+function Mw(u){return '<span class="nw">'+M(u)+'</span>'}
 /* money in a small space: $0.7, $14, $1.5k */
-function Ms(u){var d=S.disp==="RWF",v=d?u*(S.fx||1471):u,a=Math.abs(v),t=a<10&&!d?a.toFixed(1):a<1000?String(Math.round(a)):a<1e4?(a/1e3).toFixed(1)+"k":a<1e6?Math.round(a/1e3)+"k":(a/1e6).toFixed(1)+"M";
+function Ms(u){var d=S.disp==="RWF",v=d?u*(S.fx||1471):u,a=Math.abs(v);if(d||a>=10)a=Math.round(a);var t=a<10&&!d?a.toFixed(1):a<1000?String(Math.round(a)):a<(window.innerWidth<390?1e4:1e5)?(a/1e3).toFixed(1)+"k":a<1e6?Math.round(a/1e3)+"k":(a/1e6).toFixed(1)+"M";
  t=t.replace(/\.0(?=\D|$)/,"");return (v<0&&t!=="0"?"-":"")+(d?"":"$")+t}
-function cl(v){return v<0?"dn":(v>0?"up":"")}
+function z0(v){return Math.abs(v)<1e-6?0:v}
+function cl(v){v=z0(v);return v<0?"dn":(v>0?"up":"")}
 function band(l){if(l==null)return "Not set";return l<=1?"1":l<=4?"2–4":"5+"}
 function oband(o){if(!(o>1))return "No odds";return o<1.6?"< 1.6":o<2.5?"1.6–2.5":o<5?"2.5–5":o<20?"5–20":"20+"}
-function sband(b){if(b.free)return "Free bet";var u=sU(b);return u<1?"< $1":u<2?"$1–2":u<5?"$2–5":u<10?"$5–10":"$10+"}
+function sbands(){return S.disp==="RWF"?["< RWF 1,000","RWF 1,000–2,000","RWF 2,000–5,000","RWF 5,000–10,000","RWF 10,000+"]:["< $1","$1–2","$2–5","$5–10","$10+"]}
+function sband(b){if(b.free)return "Free bet";var f=S.disp==="RWF",u=r2(sU(b)*(f?S.fx||1471:1)),k=f?1000:1;return sbands()[u<k?0:u<2*k?1:u<5*k?2:u<10*k?3:4]}
 function legsOf(b){return b.legs>0?b.legs:(typeOf(b)==="Single"?1:null)}
 /* a monthly roll-up is a month of play in one row: it belongs in the totals, but it is not a bet */
 function roll(b){return typeOf(b)==="Monthly roll-up"}
@@ -1354,7 +1393,7 @@ var DIMS={
  pick:{t:"Whose pick",o:PICKS.concat(["Not set"]),lab:function(k){return PICKL[k]||k},f:function(b){return b.pick||"Not set"}},
  legs:{t:"Number of legs",o:["1","2–4","5+","Not set"],f:function(b){return band(legsOf(b))}},
  live:{t:"Live vs pre-match",o:["Pre-match","Live"],sports:1,f:function(b){return b.live?"Live":"Pre-match"}},
- stake:{t:"Stake size",o:["Free bet","< $1","$1–2","$2–5","$5–10","$10+"],f:function(b){return sband(b)}},
+ stake:{t:"Stake size",o:function(){return ["Free bet"].concat(sbands())},f:function(b){return sband(b)}},
  game:{t:"Casino game",o:null,cas:1,f:function(b){return b.market||"Not set"}}};
 /* the order groups are shown in: a fixed list, or (league) biggest first with "Not set" last */
 function dimOrder(key,g){var d=DIMS[key],o=typeof d.o==="function"?d.o():d.o;
@@ -1428,15 +1467,15 @@ function logo(p){var b=brandOf(p);return '<span class="lg" aria-hidden="true">'+
 function platMatch(plat){return !F.plat||brandOf(plat).k===brandOf(F.plat).k}
 function taxed(){return false}
 function net(b){return b.payout||0}
-function ret(b){return (b.payout||0)/erate(b)}
+function ret(b){return (b.payout||0)/vrate(b)}
 function pl(b){return ret(b)-sU(b)}
 function settled(b){return b.outcome!=="PENDING"}
 function fmatch(b){
- var cut=null;if(F.per!=="all"){cut=new Date(Date.now()-(+F.per)*864e5).toISOString().slice(0,10)}
+ var cut=null;if(F.per!=="all"){cut=ymd(dayTs(today())-(+F.per-1)*864e5)}
  if(!platMatch(b.platform))return false;
  if(F.prod&&prodOf(b)!==F.prod)return false;
  if(F.tag&&(b.tags||[]).indexOf(F.tag)<0&&(b.mist||[]).indexOf(F.tag)<0)return false;
- if(F.legs&&band(legsOf(b))!==F.legs)return false;
+ if(F.legs&&(isCas(b)||band(legsOf(b))!==F.legs))return false;
  if(cut&&b.date<cut)return false;
  return true}
 /* settled bets only: a pending bet has no result yet, so it stays out of every total */
@@ -1445,7 +1484,7 @@ function rows(){
   if(!settled(b)||!fmatch(b))return false;
   if(F.stat==="Winners"&&pl(b)<=0)return false;
   if(F.stat==="Losers"&&pl(b)>=0)return false;
-  if(F.stat==="Cash-outs"&&b.outcome!=="CASHOUT")return false;
+  if(F.stat==="Cash-outs"&&(b.outcome!=="CASHOUT"||isCas(b)))return false;
   return true;});
 }
 function pend(every){return S.bets.filter(function(b){return !settled(b)&&(every||fmatch(b))}).sort(byWait)}
@@ -1457,31 +1496,33 @@ function ymd(t){var d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()
 function r2(v){return Math.round(v*100)/100}
 /* money totals (staked, returned, net, ROI) cover every row; per-bet figures (n, wins, losses,
    win %, average, profit factor, payoff) cover individual bets only, never monthly roll-ups */
+/* a void or level bet says nothing about how often you win; a lost free bet does */
+function counts(b){return !(z0(pl(b))===0&&b.outcome!=="LOST"&&!isCas(b))}
 function stats(rs){
- var st=0,rt=0,gw=0,gl=0,w=0,l=0,co=0,n=0,nb=0;
- rs.forEach(function(b){var p=pl(b);st+=sU(b);rt+=ret(b);if(roll(b))return;
-  n++;nb+=p;if(b.outcome==="CASHOUT")co++;if(p>0){gw+=p;w++}else if(p<0){gl+=-p;l++}});
+ var st=0,rt=0,gw=0,gl=0,w=0,l=0,co=0,n=0,nb=0,lv=0,fl=0;
+ rs.forEach(function(b){var p=z0(pl(b));st+=sU(b);rt+=ret(b);if(roll(b))return;
+  n++;nb+=p;if(b.outcome==="CASHOUT")co++;if(p>0){gw+=p;w++}else if(p<0){gl+=-p;l++}else if(!counts(b))lv++;else if(!isCas(b))fl++});
  var nt=rt-st;
- return {n:n,all:rs.length,rolls:rs.length-n,staked:st,returned:rt,net:nt,netBets:nb,w:w,l:l,co:co,pf:gl>0?gw/gl:(gw>0?Infinity:0),win:n?w/n*100:0,
+ return {n:n,all:rs.length,rolls:rs.length-n,staked:st,returned:rt,net:nt,netBets:nb,w:w,l:l,co:co,pf:gl>0?gw/gl:(gw>0?Infinity:0),win:n>lv?w/(n-lv)*100:0,nc:n-lv,fl:fl,
   exp:n?nb/n:0,payoff:l&&w?(gw/w)/(gl/l):0,roi:st?nt/st*100:0};
 }
 function streaks(rs){
  var by={};rs.forEach(function(b){by[b.date]=(by[b.date]||0)+pl(b)});
  var ds=Object.keys(by).sort(),cw=0,cl2=0,bw=0,bl=0,cur=0,curT="";
- ds.forEach(function(d){if(by[d]>0){cw++;cl2=0;bw=Math.max(bw,cw)}else if(by[d]<0){cl2++;cw=0;bl=Math.max(bl,cl2)}});
- if(ds.length){var lv=by[ds[ds.length-1]];curT=lv>0?"W":(lv<0?"L":"flat");cur=lv>0?cw:cl2}
+ ds.forEach(function(d){by[d]=z0(by[d]);if(by[d]>0){cw++;cl2=0;bw=Math.max(bw,cw)}else if(by[d]<0){cl2++;cw=0;bl=Math.max(bl,cl2)}});
+ if(ds.length){curT=cw?"W":cl2?"L":"flat";cur=cw||cl2}
  return {bw:bw,bl:bl,cur:cur,curT:curT};
 }
 function sorted(rs){return rs.slice().sort(function(a,b){return a.date.localeCompare(b.date)})}
 function daily(rs){var by={};rs.forEach(function(b){by[b.date]=(by[b.date]||0)+pl(b)});return by}
 function cum(rs,days){
- var ct=days?ymd(Date.now()-days*864e5):null;if(ct)rs=rs.filter(function(b){return b.date>=ct});
+ var ct=days?ymd(dayTs(today())-(days-1)*864e5):null;if(ct)rs=rs.filter(function(b){return b.date>=ct});
  var by=daily(rs),ds=Object.keys(by).sort(),run=ct?0:openNet(),P=[];
- P.push({x:ct?dayTs(ct):(ds.length?dayTs(ds[0])-864e5:Date.now()),y:r2(run)});
- ds.forEach(function(d){run+=by[d];P.push({x:dayTs(d),y:r2(run)})});return P}
+ P.push({x:ct?dayTs(ct)-864e5:(ds.length?dayTs(ds[0])-864e5:Date.now()),y:r6(run)});
+ ds.forEach(function(d){run+=by[d];P.push({x:dayTs(d),y:r6(run)})});return P}
 function drawdown(rs){
  var by=daily(rs),ds=Object.keys(by).sort(),run=openNet(),pk=run,mdd=0,P=[{x:ds.length?dayTs(ds[0])-864e5:Date.now(),y:0}];
- ds.forEach(function(d){run+=by[d];pk=Math.max(pk,run);var dd=run-pk;mdd=Math.min(mdd,dd);P.push({x:dayTs(d),y:r2(dd)})});
+ ds.forEach(function(d){run+=by[d];pk=Math.max(pk,run);var dd=run-pk;mdd=Math.min(mdd,dd);P.push({x:dayTs(d),y:r6(dd)})});
  return {P:P,mdd:mdd}}
 function group(rs,by){
  var g={};
@@ -1495,15 +1536,16 @@ function group(rs,by){
   else keys=[oband(b.odds)];
   keys.forEach(function(k){(g[k]=g[k]||[]).push(b)});});
  return Object.keys(g).map(function(k){
-  var a=g[k],n=a.length,st=0,pt=0;
+  var a=g[k],n=a.length,A=bets(a).filter(counts),nb=A.length,st=0,pt=0;
   a.forEach(function(b){st+=sU(b);pt+=pl(b)});
   var m=st>0?pt/st:0,sbar=st/n;
   /* ratio estimator: ROI = total P&L / total staked, with its standard error */
   var sse=a.reduce(function(x,b){var e=pl(b)-m*sU(b);return x+e*e},0);
   var se=n>1&&sbar>0?Math.sqrt(sse/(n-1)/n)/sbar:0,lo=m-1.96*se,hi=m+1.96*se,v,vc;
-  if(n<12){v="Not enough data";vc="pn"}else if(lo>0){v="Positive edge";vc="pw"}else if(hi<0){v="Negative edge";vc="pl"}else{v="Marginal";vc="pm"}
+  var ew=A.reduce(function(x,b){return x+(b.odds>1?1/b.odds:.5)},0);
+  if(nb<12){v="Not enough data";vc="pn"}else if(Math.min(ew,nb-ew)<5){v="Too early to tell";vc="pn"}else if(lo>0){v="Positive edge";vc="pw"}else if(hi<0){v="Negative edge";vc="pl"}else{v="No clear edge";vc="pm"}
   var s=stats(a),cv=clvSum(a);
-  return {k:k,items:a,n:n,staked:s.staked,returned:s.returned,net:s.net,roi:m*100,lo:lo*100,hi:hi*100,win:s.win,v:v,vc:vc,clv:cv};
+  return {k:k,items:a,n:n,nb:nb,staked:s.staked,returned:s.returned,net:s.net,roi:m*100,lo:Math.max(-100,lo*100),hi:hi*100,rg:vc!=="pn"&&s.w>0&&s.l>0,win:s.win,nc:s.nc,v:v,vc:vc,clv:cv};
  }).sort(function(x,y){return y.n-x.n});
 }
 
@@ -1632,7 +1674,7 @@ function csvExport(bets){
   var done=settled(b);
   L.push([b.date,b.time||"",b.platform,prodOf(b),typeOf(b),b.sport||"",b.live?"yes":"",b.event||"",b.selection||"",b.mtype||"",b.market||"",b.legs==null?"":b.legs,
    b.stake,b.ccy,erate(b),b.odds||"",b.outcome,done?b.payout:"",b.free?"yes":"",b.boost||"",b.legsVoid||"",b.adjOdds||"",b.betId||"",(b.tags||[]).join("; "),(b.mist||[]).join("; "),b.note||"",
-   r4(sU(b)),done?r4(ret(b)):"",done?r4(pl(b)):"",b.id,b.league||"",b.close||"",b.pick||""].map(csvCell).join(","))});
+   r4(b.free?0:b.stake/erate(b)),done?r4((b.payout||0)/erate(b)):"",done?r4(((b.payout||0)-(b.free?0:b.stake))/erate(b)):"",b.id,b.league||"",b.close||"",b.pick||""].map(csvCell).join(","))});
  return "﻿"+L.join("\r\n")+"\r\n"}
 
 /* ---------- reading bets from the betting sites ----------
@@ -1824,7 +1866,7 @@ function matchCards(C,o){
  function siteRate(ccy){var last=null,im=[],lr=0,best=null;
   rows.forEach(function(b){if(isStake(b)&&b.ccy===ccy&&b.rate>0&&(!last||b.date>=last.date))last=b});lr=last?last.rate:0;
   C.forEach(function(c){if(c.st||!isStake(c)||c.ccy!==ccy||!(c.stake>=100))return;
-   (c.row?[c.row]:c.betId?[]:cands(c).filter(function(b){return near(c,b)})).forEach(function(b){var u=faceU(b);if(u>0)im.push({n:c.n,v:c.stake/u})})});
+   (c.row?[c.row]:c.betId?[]:cands(c).filter(function(b){return near(c,b)})).forEach(function(b){var u=b.stake/erate(b);if(u>0)im.push({n:c.n,v:c.stake/u})})});
   im.sort(function(a,b){return a.v-b.v});
   for(var i=0,j=0;i<im.length;i++){while(im[i].v>im[j].v*1.004)j++;var ns={},k=0,q;for(q=j;q<=i;q++)if(!ns[im[q].n]){ns[im[q].n]=1;k++}
    var v=im[(i+j)>>1].v,off=lr?Math.abs(v/lr-1):0;if(!best||k>best.n||(k===best.n&&off<best.off))best={v:v,n:k,off:off}}
@@ -1832,11 +1874,11 @@ function matchCards(C,o){
   if(lr)return {v:lr,n:0,from:"from your last Stake bet"};
   return {v:S.rates&&S.rates[ccy]>0?+S.rates[ccy]:0,n:0,from:"from Settings"}}
  function rateOn(ccy){var r=siteRate(ccy),m=fxDay(ccy,T);r.mr=r.v;
-  if(o.rate>0){r.v=+o.rate;r.from="given";if(!r.n)r.mr=r.v}else if(m){r.v=m;r.from="today's real rate"}return r}
+  if(o.rate>0){r.v=+o.rate;r.from="given";if(!r.n)r.mr=r.v}else if(m){r.v=m;r.from="today's real rate"}else if(m=fxLast(ccy)){r.v=m.v;r.from="the real rate of "+dayMon(m.d)}return r}
  function rateFor(c){if(c.ccy==="USD")return 1;if(isStake(c))return (rates[c.ccy]=rates[c.ccy]||rateOn(c.ccy)).v;
   return S.rates&&S.rates[c.ccy]>0||c.ccy==="RWF"?rateOf(c.ccy):0}
  C.forEach(function(c){c.rate=rateFor(c);c.mr=isStake(c)&&rates[c.ccy]?rates[c.ccy].mr:c.rate});
- function ratio(c,b){return c.mr>0?c.stake/c.mr/faceU(b):NaN}
+ function ratio(c,b){return c.mr>0?c.stake/c.mr*erate(b)/b.stake:NaN}
  function stakeOK(c,b){return (b.ccy===c.ccy&&Math.abs(c.stake/b.stake-1)<=.002)||(isStake(c)&&Math.abs(ratio(c,b)-1)<=.03)}
  function pair(test,cost,how){var P=[];C.forEach(function(c){if(c.st||c.row)return;cands(c).forEach(function(b){if(test(c,b))P.push([cost(c,b),c,b])})});
   P.sort(function(x,y){return x[0]-y[0]||x[1].n-y[1].n});P.forEach(function(p){if(p[1].row||used[p[2].id])return;p[1].row=p[2];p[1].how=how;used[p[2].id]=1})}
@@ -1903,7 +1945,7 @@ var LOGQ=Promise.resolve(),SITES=["Winner","Stake sports","Stake casino","Gorill
 function siteKey(x){var k=brandOf(x.platform).k;return k==="Stake"?"Stake "+String(prodOf(x)).toLowerCase():k}
 /* rollover steps waiting for a result aren't entries yet, but they are bets you already have */
 function stepBets(){var out=[];(S.chains||[]).forEach(function(c){if(!c.pending)return;var n=chainNow(c);
- if(n.st==="active")out.push({id:"step:"+c.id,chain:1,date:c.pending.date||today(),platform:c.platform,product:c.product||"Sports",market:c.pending.event||"",stake:n.amt,ccy:c.ccy,rate:rateOf(c.ccy),odds:+c.pending.odds||0,legs:null,outcome:"PENDING",payout:0})});return out}
+ if(n.st==="active")out.push({id:"step:"+c.id,chain:1,date:c.pending.date||today(),platform:c.platform,product:c.product||"Sports",market:c.pending.event||"",stake:n.amt,ccy:c.ccy,rate:stepRate(c,c.pending),odds:+c.pending.odds||0,legs:null,outcome:"PENDING",payout:0})});return out}
 /* every card gets c.st: new, settle, have, check (ask), deleted (by you), gap (something needed is missing) or twice */
 function logPlan(input,o){o=o||{};var R=o.read||readAll(input),T=today(),M=matchCards(R.cards,{rate:o.rate,also:stepBets(),today:T});
  if(o.date)R.cards.forEach(function(c){if(!c.date){c.date=o.date;c.dated=1}});     /* only used when the site doesn't show the day */
@@ -1967,7 +2009,7 @@ function dayMon(d){return d?+d.slice(8)+" "+DM[+d.slice(5,7)-1]:""}
 function resWord(b){return b.outcome==="PENDING"?"Pending":b.outcome==="LOST"?"Lost":b.outcome==="VOID"?"Void":(b.outcome==="WON"?"Won ":"Cashed out ")+fnum(b.payout)}
 function signed(v,ccy){return (v<0?"-":"+")+fnum(Math.abs(v))+" "+ccy}
 function usdS(v){return (v<0?"-$":"+$")+Math.abs(v).toFixed(2)}
-function netBy(rs){var c={},u=0,n=0;rs.forEach(function(b){if(!settled(b))return;n++;c[b.ccy]=(c[b.ccy]||0)+(b.payout||0)-(b.free?0:b.stake);u+=pl(b)});
+function netBy(rs){var c={},u=0,n=0;rs.forEach(function(b){if(!settled(b))return;n++;c[b.ccy]=(c[b.ccy]||0)+(b.payout||0)-(b.free?0:b.stake);u+=((b.payout||0)-(b.free?0:b.stake))/erate(b)});
  return {n:n,usd:u,text:n?Object.keys(c).map(function(k){return signed(r2(c[k]),k)}).join(", ")+(Object.keys(c).join()==="USD"?"":" (about "+usdS(u)+")"):""}}
 function recapRuns(ids){var I={},was={},g={},out=[],R=(S.runs||[]).filter(function(r){return ids.indexOf(r.id)>=0&&!r.undone}),skip={},n=0;
  R.forEach(function(r){I[r.id]=1;(r.set||[]).forEach(function(x){was[x.id]=x.fix?"corrected":"was pending"});Object.keys(r.sites||{}).forEach(function(k){if(r.sites[k].skip)skip[k]=r.sites[k].skip;else delete skip[k]})});
@@ -2080,8 +2122,8 @@ function matchesIn(b){var h={},out=[];[b.market,b.event,b.note].join(";").split(
   var k=[plain(m[1]).trim(),plain(m[2]).trim()].sort().join("|");if(!h[k]){h[k]=1;out.push({k:k,t:p.trim()})}});return out}
 function times(x){return x>=5?String(Math.round(x)):x.toFixed(1).replace(/\.0$/,"")}
 function dayNotes(d){var out=[],t=dayTs(d),B=bets(S.bets).filter(function(b){return !isCas(b)}),D=B.filter(function(b){return b.date===d}),old=B.filter(function(b){var x=dayTs(b.date);return x<t&&x>=t-90*864e5}),
-  st=old.map(sU).filter(function(x){return x>0}),m=st.length>=10?medOf(st):0,big=null,h={},top=null;
- if(m)D.forEach(function(b){var x=sU(b)/m;if(x>=3&&(!big||x>big.x))big={x:x,b:b}});
+  st=old.map(ownU).filter(function(x){return x>0}),m=st.length>=10?medOf(st):0,big=null,h={},top=null;
+ if(m)D.forEach(function(b){var x=ownU(b)/m;if(x>=3&&(!big||x>big.x))big={x:x,b:b}});
  if(big)out.push("One stake was "+fnum(big.b.stake)+" "+big.b.ccy+", "+times(big.x)+" times your usual one.");
  function long(b){return b.legs>=5&&settled(b)}function won(b){return pl(b)>0}
  var L=D.filter(long),H=old.filter(long).concat(L);
@@ -2101,17 +2143,32 @@ function rowsDiffer(x,y){if(x.betId&&y.betId)return true;if(x.time&&y.time&&x.ti
 /* Stake shows no bet IDs: two alike bets read from its own list are two bets. Their row ids start with "s:" and end in a number of their
    own; the same number twice is one bet that two devices logged */
 function ownList(a){var k={};return a.every(function(b){var m=/^s:.*:(\d+)$/.exec(b.id);if(!m||k[m[1]])return false;return k[m[1]]=true})}
+/* the real rate on the day a Stake amount was read off the site; 0 when it isn't known */
+function realRates(){var rr={};return function(b){if(b.ccy==="USDT"||b.ccy==="RWF"||brandOf(b.platform).k!=="Stake")return 0;var d=readOn(b),k=b.ccy+"|"+d;return k in rr?rr[k]:rr[k]=fxDay(b.ccy,d)}}
+/* Stake bets with a rate more than 4% off: one question for each currency, with what the real rates would change */
+function fxWrong(real){var ok=S.fine||{},fxOk={},off={},out=[];real=real||realRates();
+ Object.keys(ok).forEach(function(k){var p=k.split(":");if(p[0]==="fx"&&p[2]>(fxOk[p[1]]||""))fxOk[p[1]]=p[2]});
+ bets(S.bets).forEach(function(b){if(b.ccy==="USD"||!(b.rate>0))return;var m=real(b);if(rtOff(b.ccy,b.rate,m,readOn(b))&&b.date>(fxOk[b.ccy]||""))(off[b.ccy]=off[b.ccy]||[]).push([b,m])});
+ Object.keys(off).forEach(function(c){var l=off[c].sort(function(x,y){return byNew(x[0],y[0])}),one=l.length===1,lo=0,hi=0,d=0,w=0,done=0,s0=0,s1=0;
+  l.forEach(function(x){var b=x[0];if(settled(b))done++;if(!b.free){s0+=b.stake/b.rate;s1+=b.stake/x[1]}var q=b.rate/x[1]-1,g=1/x[1]-1/b.rate;lo=Math.min(lo,q);hi=Math.max(hi,q);w+=Math.max(b.stake,b.payout||0)*Math.abs(g);if(settled(b))d+=((b.payout||0)-(b.free?0:b.stake))*g});
+  if(w<1)return;
+  out.push({k:"fx:"+c+":"+l[0][0].date,what:"rate",why:many(l.length,"Stake bet")+(one?" was":" were")+" logged with a "+(c==="NGN"?"naira":c)+" rate that is "+(one?"":"up to ")+Math.round(Math.max(-lo,hi)*100)+"% "+(lo&&hi?"off":lo?"too low, so in dollars "+(one?"it looks bigger than it was":"they look bigger than they were"):"too high, so in dollars "+(one?"it looks smaller than it was":"they look smaller than they were"))+
+   ". With the real rate of "+(one?"that":"each")+" day, "+(done?"your total profit / loss changes by "+(d>0?"+":"")+M(d):"the stake"+(one?" is ":"s are ")+M(s1)+", not "+M(s0))+".",rows:l.map(function(x){return x[0]}),to:l.map(function(x){return x[1]}),use:"Use the real rate"+(one?"":"s")})});
+ return out}
+function useRates(x){var was=x.rows.map(function(b,i){var w=[b.id,b.rate,x.to[i]];b.rate=x.to[i];stamp(b);return w});save();all();
+ toast(many(was.length,"bet")+" corrected.",{label:"Undo",ms:15000,fn:function(){var h=byId(S.bets);was.forEach(function(w){var b=h[w[0]];if(b&&b.rate===w[2]){b.rate=w[1];stamp(b)}});save();all()}})}
+function rFxAsk(){var a=MODE==="own"?fxWrong():[],el=$("fxAsk");el.classList.toggle("hide",!a.length);
+ el.innerHTML=a.map(function(x){return '<div><b>Some amounts are wrong.</b> '+esc(x.why)+'<div class="row" style="margin-top:8px;gap:8px"><button class="p" data-fxu="'+esc(x.k)+'">'+esc(x.use)+'</button><button data-fxl>See '+(x.rows.length===1?'the bet':'the bets')+'</button></div></div>'}).join("")}
+$("fxAsk").addEventListener("click",function(e){var d=e.target.dataset,x;if(d.fxl!==undefined){openChk();return}if(d.fxu&&(x=fxWrong().filter(function(y){return y.k===d.fxu})[0]))useRates(x)});
 function checkJournal(){
  var out=[],ok=S.fine||{},ahead=ymd(dayTs(today())+864e5),B=bets(S.bets),ids=Object.create(null),like=Object.create(null),st=Object.create(null),wk=Object.create(null),mon=Object.create(null),days=Object.create(null),hit=Object.create(null);
  function put(what,why,rs,o){var k=what+":"+hashOf(rs.map(function(b){return b.id}).sort().join("|"));if(!ok[k])out.push(Object.assign({k:k,what:what,why:why,rows:rs},o||{}))}
  function into(m,k,v){(m[k]=m[k]||[]).push(v)}
- /* the real rate on the day a Stake amount was read off the site, which for imported bets is the day of the import; 0 when it isn't known */
- var off={},fxOk={},rr={};Object.keys(ok).forEach(function(k){var p=k.split(":");if(p[0]==="fx"&&p[2]>(fxOk[p[1]]||""))fxOk[p[1]]=p[2]});
- function realRate(b){if(b.ccy==="USDT"||brandOf(b.platform).k!=="Stake")return 0;var d=b.imported||b.date,k=b.ccy+"|"+d;return k in rr?rr[k]:rr[k]=fxDay(b.ccy,d)}
+ var realRate=realRates();
  B.forEach(function(b){var s=siteKey(b),id=String(b.betId||"").trim();if(id)into(ids,s+"|"+id,b);
   if(!isCas(b))into(like,[s,b.date,b.ccy,r2(b.stake),r2(b.odds||0),b.legs||0].join("|"),b);
-  if(!isCas(b)&&sU(b)>0)into(st,s,sU(b));
-  if(b.ccy!=="USD"&&b.rate>0){var m=realRate(b);if(!m)into(wk,b.ccy+"|"+(mon[b.date]=mon[b.date]||weekStart(b.date)),b);else if(Math.abs(b.rate/m-1)>.04&&b.date>(fxOk[b.ccy]||""))into(off,b.ccy,[b,m])}
+  if(!isCas(b)&&ownU(b)>0)into(st,s,ownU(b));
+  if(b.ccy!=="USD"&&b.rate>0&&!realRate(b))into(wk,b.ccy+"|"+(mon[b.date]=mon[b.date]||weekStart(b.date)),b);
   if(settled(b)){into(days,s+"|"+b.date,1);into(days,s+"|"+b.date.slice(0,7),1)}});
  Object.keys(ids).forEach(function(i){var a=ids[i];if(a.length<2)return;a.forEach(function(b){hit[b.id]=1});put("twice","The same bet ID is in your journal "+(a.length===2?"twice":a.length+" times")+".",a)});
  Object.keys(like).forEach(function(i){var a=like[i].filter(function(b){return !hit[b.id]});if(a.length<2||ownList(a))return;
@@ -2125,13 +2182,9 @@ function checkJournal(){
   else if(b.outcome==="WON"&&e&&p>e*2)w="It paid "+Math.round(p/e)+" times what these odds give.";
   else if(b.date>ahead)w="It has a result, but its date is still to come.";
   if(w)put("result",w,[b])});
- B.forEach(function(b){var u=sU(b),a=u>50?st[siteKey(b)]:null;if(!a||a.length<20)return;var m=a.med=a.med||medOf(a),x=u/m;if(x>50)put("stake","This stake is "+Math.round(x).toLocaleString("en-US")+" times your usual one on this site. Is the currency right?",[b])});
- /* Stake's rates against the real ones: one question for all of them, with what it would change. It comes first, it changes your totals most */
- Object.keys(off).forEach(function(c){var l=off[c].sort(function(x,y){return byNew(x[0],y[0])}),one=l.length===1,lo=0,hi=0,d=0,w=0;
-  l.forEach(function(x){var b=x[0],q=b.rate/x[1]-1,g=1/x[1]-1/b.rate;lo=Math.min(lo,q);hi=Math.max(hi,q);w+=Math.max(b.stake,b.payout||0)*Math.abs(g);if(settled(b))d+=((b.payout||0)-(b.free?0:b.stake))*g});
-  if(w<1)return;
-  put("rate",many(l.length,"Stake bet")+(one?" was":" were")+" logged with a "+(c==="NGN"?"naira":c)+" rate that is "+(one?"":"up to ")+Math.round(Math.max(-lo,hi)*100)+"% "+(lo&&hi?"off":lo?"too low, so in dollars "+(one?"it looks bigger than it was":"they look bigger than they were"):"too high, so in dollars "+(one?"it looks smaller than it was":"they look smaller than they were"))+
-   ". With the real rate of "+(one?"that":"each")+" day, your total profit / loss changes by "+usdS(d)+".",l.map(function(x){return x[0]}),{k:"fx:"+c+":"+l[0][0].date,to:l.map(function(x){return x[1]}),use:"Use the real rate"+(one?"":"s")});out.unshift(out.pop())});
+ B.forEach(function(b){var u=ownU(b),a=u>50?st[siteKey(b)]:null;if(!a||a.length<20)return;var m=a.med=a.med||medOf(a),x=u/m;if(x>50)put("stake","This stake is "+Math.round(x).toLocaleString("en-US")+" times your usual one on this site. Is the currency right?",[b])});
+ /* Stake's rates against the real ones come first, they change your totals most */
+ fxWrong(realRate).forEach(function(x){out.unshift(x)});
  /* other rates: one is compared with the different rates used three weeks before and after it, not with the number of bets: a thousand casino
     rounds logged with one wrong rate would otherwise make the right ones look wrong. Differences worth less than a dollar are left alone */
  var dif={};Object.keys(wk).forEach(function(i){var q=i.split("|"),h={};wk[i].forEach(function(b){h[b.rate]=1});(dif[q[0]]=dif[q[0]]||[]).push({t:dayTs(q[1]),r:Object.keys(h).map(Number)})});
@@ -2152,20 +2205,24 @@ function apiCheck(){return Promise.resolve(checkJournal()).then(function(a){retu
 function limUsd(){var r=S.risk||{};return usd(+r.daily||0,r.ccy||"RWF")}
 function normUsd(){var r=S.risk||{};return usd(+r.normal||0,r.ccy||"RWF")}
 /* today's settled result, individual bets only; filters never apply to a guardrail */
-function todayPL(){var t=today(),v=0,n=0;S.bets.forEach(function(b){if(settled(b)&&!roll(b)&&b.date===t){v+=limPl(b);n++}});return {v:usd(v,limCcy()),n:n}}
+function todayPL(){var t=today(),v=0,n=0,u=0;S.bets.forEach(function(b){if(settled(b)&&!roll(b)&&b.date===t){v+=limPl(b);u+=pl(b);n++}});return {v:usd(v,limCcy()),n:n,u:u}}
 function limPart(loss,lim){var p=lim>0?loss/lim:0;return Math.abs(p-1)<1e-9?1:p}
 function limState(){var lim=limUsd(),t=todayPL(),loss=Math.max(0,-t.v),p=limPart(loss,lim);
- return {lim:lim,v:t.v,n:t.n,loss:loss,p:p,level:lim<=0?"off":p>=1?"bad":p>=0.75?"warn":"ok"}}
+ return {lim:lim,v:t.v,u:t.u,n:t.n,loss:loss,p:p,level:lim<=0?"off":p>=1?"bad":p>=0.75?"warn":"ok"}}
 /* an amount kept in dollars, in the currency you set your limits in */
 function ML(u){var c=limCcy(),v=Math.abs(u)*rateOf(c),d=c==="USD"||c==="USDT"?.005:.5;if(v<d)v=0;return (u<0&&v?"-":"")+fcy(v,c)}
 /* today against the daily limit, in the currency of your limits. open: staked in bets placed today that still wait for a result (a rollover
    step too). last: what is left of the limit if all of them lose */
+function MB(ls){return ML(ls.v)+(limCcy()!==S.disp&&ls.n?" ("+M(ls.u)+")":"")}
 function dayRisk(){var t=today(),o={lim:+(S.risk||{}).daily||0,v:0,open:0,m:0};function wait(s){if(s>0){o.open+=s;o.m++}}
  S.bets.forEach(function(b){if(b.date!==t||roll(b))return;if(settled(b))o.v+=limPl(b);else wait(limStake(b))});
  openBets(true).forEach(function(x){if(x.c&&x.date===t)wait(limAmt(chainNow(x.c).amt,x.c.ccy))});
  o.left=Math.max(0,o.lim+Math.min(0,o.v));o.last=o.lim+Math.min(0,o.v-o.open);o.over=overLim(o.open-o.v,o.lim);return o}
+function tighter(left){var c=limCcy(),a=perStates().filter(function(x){return x.level!=="off"&&(x.lim-x.loss)*rateOf(c)<left-.005}).sort(function(x,y){return (x.lim-x.loss)-(y.lim-y.loss)})[0];
+ return a?a.level==="bad"?a.label+": limit reached.":a.label+": only "+ML(a.lim-a.loss)+" left.":""}
 function dayText(d){var c=limCcy(),one=c==="USD"||c==="USDT"?.005:.5,t=d.v<=-one?"You can lose "+fcy(d.left,c)+" more today.":d.v>=one?"You are up today, so none of your limit is used.":"None of today's limit is used yet.";
- if(d.m)t+=" If "+(d.m===1?"today's waiting bet loses":d.m===2?"both of today's waiting bets lose":"all "+d.m+" of today's waiting bets lose")+", "+(d.over?"you end "+fcy(-d.last,c)+" over your limit.":d.last<one?"your limit is used up.":fcy(d.last,c)+" is left.");
+ var tw=tighter(d.left);if(tw)t=(d.v<=-one?fcy(d.left,c)+" of today's limit is left. ":t+" ")+tw;
+ if(d.m)t+=" If "+(d.m===1?"today's waiting bet loses":d.m===2?"both of today's waiting bets lose":"all "+d.m+" of today's waiting bets lose")+", "+(d.over?"you end "+fcy(-d.last,c)+" over your limit.":d.last<one?"your limit is used up.":fcy(d.last,c)+(tw?" of today's limit":"")+" is left.");
  return t}
 /* ---- weekly and monthly loss limits, separately for betting (sports) and casino ----
    Weeks start on Monday. Monthly limits include a monthly roll-up dated in that month; weekly ones don't. */
@@ -2181,7 +2238,7 @@ function perStates(now){return PLIMS.map(function(d){return perState(d[0],now||t
 /* limits already reached that a bet on this product and date would add to */
 function perHit(prod,date,now){now=now||today();return perStates(now).filter(function(x){return x.level==="bad"&&x.prod===prod&&date>=x.from&&date<=now})}
 /* ---- money in vs money out: deposits and withdrawals per platform ---- */
-function cashU(c){return (+c.amt||0)/(c.rate>0?c.rate:rateOf(c.ccy))}
+function cashU(c){return (+c.amt||0)/(c.rate>0&&!(S.disp==="RWF"&&c.ccy==="RWF")?c.rate:rateOf(c.ccy))}
 function cashSum(cash,prod){var o={inn:0,out:0,n:0,by:{}};(cash||[]).forEach(function(c){if(prod&&c.prod!==prod)return;var u=cashU(c),k=c.platform||"Unknown",p=o.by[k]=o.by[k]||{inn:0,out:0};
   if(c.type==="out"){o.out+=u;p.out+=u}else{o.inn+=u;p.inn+=u}o.n++});o.net=o.out-o.inn;return o}
 function cashSeries(cash,prod){var t=0;return sorted((cash||[]).filter(function(c){return !prod||c.prod===prod})).map(function(c){t+=c.type==="out"?cashU(c):-cashU(c);return {x:new Date(c.date+"T12:00").getTime(),y:t}})}
@@ -2209,6 +2266,11 @@ function lateOver(){var t=today(),y=ymd(dayTs(t)-864e5),far=ymd(dayTs(t)-31*864e
   S.bets.forEach(function(b){if(settled(b)&&!roll(b)&&b.date in days)days[b.date]+=limPl(b)});
   Object.keys(days).sort().reverse().forEach(function(d){put(d===y?"Yesterday":dayName(d),-days[d],lim,"daily",d)})}
  return out}
+/* bets in francs with totals in dollars: ask once which one to show */
+var CCYOK="daybook_ccyok",CCYA=false;      /* CCYA: answered, also when this browser can't keep it */
+function rCcy(){var a=bets(S.bets).filter(function(b){return !isCas(b)}),f=a.filter(function(b){return b.ccy==="RWF"}).length,on=MODE==="own"&&S.disp==="USD"&&f*2>a.length&&!CCYA&&!ls(CCYOK),el=$("ccyAsk");
+ el.classList.toggle("hide",!on);el.innerHTML=on?'Your bets are in RWF, but your totals show in dollars. <span class="row" style="margin-top:8px;gap:8px"><button class="p" data-ccy="RWF">Show totals in RWF</button><button data-ccy="USD">Keep dollars</button></span>':""}
+$("ccyAsk").addEventListener("click",function(e){var c=e.target.dataset.ccy;if(!c)return;CCYA=true;ls(CCYOK,"1");if(c==="RWF"){S.disp="RWF";save()}all();toast(c==="RWF"?"Totals now show in RWF. To change it back, open Settings.":"Totals stay in dollars.")});
 function rLate(){var a=lateOver(),d=a.filter(function(x){return x.day}),n=d.length-4;if(n>1)d=d.slice(0,4);
  $("limLate").innerHTML=a.filter(function(x){return !x.day}).concat(d).map(function(x){return '<div class="warn"'+(x.day?' role="button" tabindex="0" style="cursor:pointer" data-every="1" data-day="'+x.day+'"':'')+'>'+esc(x.text)+'</div>'}).join("")+
   (n>1?'<div class="mut sm" style="margin-top:6px">'+n+' more days. See Limits for every day over a rule.</div>':'')}
@@ -2244,12 +2306,17 @@ function cgPick(t,coins){var best=null;(coins||[]).forEach(function(c){if(String
  var r=c.market_cap_rank>0?c.market_cap_rank:1e9;if(!best||r<best.r)best={id:c.id,name:c.name,r:r}});return best?{id:best.id,name:best.name}:null}
 /* replay transactions in date order. BUY adds coins and cost; SELL takes out coins at the average cost
    and books realised P/L; MOVE only changes where coins are held (its fee, if any, is a realised cost). */
+/* in the order of the days and, on one day, as you typed them. Only when a sale is of more than you had by then, the buy of that day goes first */
+function txOrder(a){var s=sorted(a||[]),h={},o=[],t,i,n,q;
+ while(s.length){t=s[0];i=0;if(t.side==="SELL"&&(h[t.asset]||0)<(+t.qty||0)-1e-9)for(n=1;n<s.length&&s[n].date===t.date;n++)if(s[n].asset===t.asset&&s[n].side==="BUY"){i=n;break}
+  t=s.splice(i,1)[0];q=+t.qty||0;if(t.side==="BUY")h[t.asset]=(h[t.asset]||0)+q;else if(t.side==="SELL")h[t.asset]=Math.max(0,(h[t.asset]||0)-q);o.push(t)}
+ return o}
 function cryCalc(tx,prices){var by={};
- sorted(tx||[]).forEach(function(t){var k=t.asset,a=by[k]=by[k]||{a:k,qty:0,cost:0,real:0,at:{},bq:0,bc:0},q=+t.qty||0,f=+(t.fee||0),w=t.where||"Not set";
+ txOrder(tx).forEach(function(t){var k=t.asset,a=by[k]=by[k]||{a:k,qty:0,cost:0,real:0,at:{},bq:0,bc:0},q=+t.qty||0,f=+(t.fee||0),w=t.where||"Not set";
   function take(from,n){var h=a.at[from]||0,x=Math.min(h,n);if(x>0)a.at[from]=h-x;n-=x;
    Object.keys(a.at).forEach(function(o){if(n<=1e-12||o===from)return;var y=Math.min(a.at[o],n);a.at[o]-=y;n-=y});}
   if(t.side==="BUY"){a.qty+=q;a.cost+=q*t.price+f;a.at[w]=(a.at[w]||0)+q;a.bq+=q;a.bc+=q*t.price+f}
-  else if(t.side==="SELL"){var av=a.qty>0?a.cost/a.qty:0,s=Math.min(q,a.qty);a.real+=s*(t.price-av)-f;a.cost-=s*av;a.qty-=s;take(w,s)}
+  else if(t.side==="SELL"){var av=a.qty>0?a.cost/a.qty:0,s=Math.min(q,a.qty);a.real+=s*(t.price-av)-f;a.cost-=s*av;a.qty-=s;take(w,s);if(a.qty<1e-9*a.bq){a.qty=0;a.cost=0;a.at={}}}
   else if(t.side==="MOVE"){var m=Math.min(q,a.at[w]||0),to=t.to||"Not set";if(m>0){a.at[w]-=m;a.at[to]=(a.at[to]||0)+m}a.real-=f}});
  var rs=[];Object.keys(by).forEach(function(k){var a=by[k];if(a.qty<=1e-12&&Math.abs(a.real)<.005)return;
   Object.keys(a.at).forEach(function(o){if(a.at[o]<=1e-12)delete a.at[o]});
@@ -2262,13 +2329,15 @@ function ymAdd(m,k){var y=+m.slice(0,4),mo=+m.slice(5,7)-1+k;y+=Math.floor(mo/12
 function topUsd(t){return (+t.amt||0)/(t.rate>0?t.rate:rateOf(t.ccy))}
 /* crypto money in and out: top-ups are money in; a withdrawal goes either to the fund or somewhere else */
 function isOut(t){return t.type==="out"}
-function cryFlow(tops,val){var o={inn:0,out:0,toFund:0,other:0,nIn:0,nOut:0};(tops||[]).forEach(function(t){var u=topUsd(t);
+/* fi, fo, ff: the same three with francs as they were paid, for when your totals show in francs */
+function cryFlow(tops,val){var o={inn:0,out:0,toFund:0,other:0,nIn:0,nOut:0,fi:0,fo:0,ff:0};(tops||[]).forEach(function(t){var u=topUsd(t),f=S.disp==="RWF"&&t.ccy==="RWF"?usd(+t.amt||0,"RWF"):u;
+  if(isOut(t)){o.fo+=f;if(t.dest==="fund")o.ff+=f}else o.fi+=f;
   if(isOut(t)){o.out+=u;o.nOut++;if(t.dest==="fund")o.toFund+=u;else o.other+=u}else{o.inn+=u;o.nIn++}});
  o.net=o.inn-o.out;o.overall=(val||0)+o.out-o.inn;return o}
 function planMonths(plan,now){plan=plan||{};var tops=(plan.tops||[]).filter(function(t){return !isOut(t)}),pc=plan.ccy||"USD",target=+plan.amt||0,by={},first=null;
  tops.forEach(function(t){var m=String(t.date).slice(0,7);by[m]=(by[m]||0)+(t.ccy===pc?(+t.amt||0):topUsd(t)*rateOf(pc));if(!first||m<first)first=m});
  var start=plan.start||first||now;if(first&&first<start)start=first;if(start>now)start=now;
- var ms=[],m=start,guard=0;while(m<=now&&guard++<600){var got=by[m]||0,ok=target>0&&got>=target-(pc==="USD"?0.005:0.5);
+ var ms=[],m=start,guard=0;while(m<=now&&guard++<600){var got=by[m]||0,ok=target>0&&got>=target*.995;
   ms.push({m:m,got:got,target:target,st:ok?"done":m===now?(got>0?"part":"due"):(got>0?"short":"missed")});m=ymAdd(m,1)}
  var streak=0,i=ms.length-1;if(i>=0&&ms[i].st!=="done")i--;for(;i>=0&&ms[i].st==="done";i--)streak++;
  var total=ms.reduce(function(a,x){return a+x.got},0);
@@ -2276,26 +2345,30 @@ function planMonths(plan,now){plan=plan||{};var tops=(plan.tops||[]).filter(func
 /* ---- crypto limits: total value and the biggest single coin, stablecoins left out unless asked ---- */
 var STABLE=["USDT","USDC","FDUSD","DAI","TUSD","BUSD","USDE","PYUSD"];
 function lvl(p,lim){return !(lim>0)?"off":p>=1?"bad":p>=0.75?"warn":"ok"}
-function cryLimState(rs,lim){lim=lim||{};var inc=rs.filter(function(r){return r.val>0&&(lim.stable||STABLE.indexOf(r.a)<0)}),
+function cryLimState(rs,lim){lim=lim||{};rs=rs.map(function(r){return r.px>0?r:Object.assign({},r,{val:r.cost})});var inc=rs.filter(function(r){return r.val>0&&(lim.stable||STABLE.indexOf(r.a)<0)}),
   val=inc.reduce(function(a,r){return a+r.val},0),top=null;
  inc.forEach(function(r){if(!top||r.val>top.val)top=r});
  var share=top&&val>0?top.val/val*100:0,mv=+lim.maxVal||0,ms=+lim.maxShare||0;
  return {val:val,maxVal:mv,pVal:mv>0?val/mv:0,valLevel:lvl(mv>0?val/mv:0,mv),top:top?top.a:"",share:share,maxShare:ms,pShare:ms>0?share/ms:0,shareLevel:lvl(ms>0?share/ms:0,ms),n:inc.length}}
 /* ---- average buy price of one coin after every transaction (sells keep the average, buys move it) ---- */
 function avgSeries(tx,coin){var q=0,c=0,out=[];
- sorted((tx||[]).filter(function(t){return t.asset===coin})).forEach(function(t){var n=+t.qty||0,f=+(t.fee||0);
+ txOrder((tx||[]).filter(function(t){return t.asset===coin})).forEach(function(t){var n=+t.qty||0,f=+(t.fee||0);
   if(t.side==="BUY"){q+=n;c+=n*t.price+f}else if(t.side==="SELL"){var av=q>0?c/q:0,s=Math.min(n,q);c-=s*av;q-=s}else return;
-  if(q>1e-12)out.push({date:t.date,avg:c/q,qty:q})});return out}
+  if(q>1e-12)out.push({date:t.date,avg:c/q,qty:q,px:+t.price||0})});return out}
 /* ---- one view: the fund goal, crypto, and this month's betting and casino P/L ---- */
-function monthPL(prod,ym){var v=0,n=0;S.bets.forEach(function(b){if(settled(b)&&prodOf(b)===prod&&String(b.date).slice(0,7)===ym){v+=pl(b);n++}});return {v:v,n:n}}
+function monthPL(prod,ym){var v=0,n=0,f=0,d=0;S.bets.forEach(function(b){if(settled(b)&&prodOf(b)===prod&&String(b.date).slice(0,7)===ym){v+=pl(b);d+=((b.payout||0)-(b.free?0:b.stake))/erate(b);f+=b.ccy==="RWF"?(b.payout||0)-(b.free?0:b.stake):pl(b)*rateOf("RWF");n++}});return {v:v,n:n,f:f/rateOf("RWF"),d:d}}
 function monthsBetween(a,b){return (+b.slice(0,4)-+a.slice(0,4))*12+(+b.slice(5,7)-+a.slice(5,7))}
-function fundState(now){var g=S.goal||{},cr=cryTot(cryCalc(S.tx,S.prices)),ex=usd(+g.extra||0,g.extraCcy||"USD"),fl=cryFlow(S.plan&&S.plan.tops,cr.val),tot=cr.val+ex+fl.toFund,goal=usd(+g.amt||0,g.ccy||"USD"),
+/* what your log says is still in cash on the exchange: top-ups and sales, minus buys and money taken out. Below zero, an entry is missing */
+function cryCash(fl,cr){return fl.nIn?fl.net-cr.cost+cr.real:0}
+/* a few dollars short is rounding, or the bank's own exchange rate */
+function cryShort(fl,cash){return cash<-Math.max(5,fl.inn*.03)}
+function fundState(now){var g=S.goal||{},cr=cryTot(cryCalc(S.tx,S.prices)),ex=usd(+g.extra||0,g.extraCcy||"USD"),fl=cryFlow(S.plan&&S.plan.tops,cr.val),cash=cryCash(fl,cr),np=cr.cost-cr.cp,tot=cr.val+np+Math.max(0,cash)+ex+fl.toFund,goal=usd(+g.amt||0,g.ccy||"USD"),
   ym=now.slice(0,7),sp=monthPL("Sports",ym),ca=monthPL("Casino",ym),pace=0,left=Math.max(0,goal-tot);
- if(fl.nIn){var P=planMonths(S.plan,ym);pace=usd(P.total,P.ccy)/P.months.length}
+ if(fl.nIn){var P=planMonths(S.plan,ym),N=P.months.length,z=P.months[N-1],o=N>1&&z.st!=="done";pace=usd(Math.max(P.total/N,o?(P.total-z.got)/(N-1):0),P.ccy)}
  var mLeft=g.date&&/^\d{4}-\d{2}$/.test(g.date)?monthsBetween(ym,g.date):null;
- return {goal:goal,crypto:cr.val,unpriced:cr.unpriced,extra:ex,moved:fl.toFund,total:tot,left:left,p:goal>0?tot/goal:0,sports:sp,casino:ca,month:sp.v+ca.v,
-  pace:pace,monthsToGoal:pace>0?Math.ceil(left/pace):null,monthsLeft:mLeft,need:mLeft!==null&&mLeft>0?left/mLeft:null}}
-function cryTot(rs){var t={val:0,cost:0,un:0,real:0,unpriced:0};rs.forEach(function(r){t.val+=r.val;t.cost+=r.cost;t.un+=r.un;t.real+=r.real;if(!(r.px>0)&&r.qty>0)t.unpriced++});return t}
+ return {goal:goal,crypto:cr.val,cash:cash,short:cryShort(fl,cash),noPx:np,unpriced:cr.unpriced,extra:ex,moved:fl.toFund,total:tot,left:left,p:goal>0?tot/goal:0,sports:sp,casino:ca,month:sp.v+ca.v,
+  pace:pace,monthsToGoal:pace>0?Math.ceil(left/pace):null,monthsLeft:mLeft,need:mLeft!==null&&mLeft>=0?left/Math.max(1,mLeft):null}}
+function cryTot(rs){var t={val:0,cost:0,cp:0,un:0,real:0,unpriced:0};rs.forEach(function(r){t.val+=r.val;t.cost+=r.cost;if(r.px>0)t.cp+=r.cost;t.un+=r.un;t.real+=r.real;if(!(r.px>0)&&r.qty>0)t.unpriced++});return t}
 
 /* ---------- motion ----------
    Rules: only transform and opacity are animated; 150-300ms for interface motion, up to 700ms for
@@ -2350,7 +2423,9 @@ function takeOut(l,id,what,more){var a=recs(S,l),i=-1;a.forEach(function(x,n){if
   D.slice().reverse().forEach(function(d){var b=recs(S,d.l);if(b.some(function(y){return y.id===d.x.id}))return;b.splice(Math.min(d.i,b.length),0,d.x);n++});
   save();all();flip(t0);D.forEach(function(d){if(d.l==="bets")enter(d.x.id)});toast(n===1?"It is back.":n?n+" entries are back.":"It was already back.")}})}}}
 function delEntry(id){
- var had=byId(S.bets)[id];if(!had)return;if(EDIT===id)resetForm();
+ var had=byId(S.bets)[id],rc=had&&had.chain&&roFind(had.chain.id),rl=rc?chainBets(rc).pop():null;if(!had)return;
+ if(rl&&rl.id!==id&&!chainBets(rc).some(function(b){return b.id!==id&&b.chain.step===had.chain.step&&(b.outcome!=="VOID"||had.outcome==="VOID")})){toast("This is a step inside a rollover. Undo its last step first, or delete the whole rollover.");return}
+ if(EDIT===id)resetForm();
  var el=rowEl(id),rect=el&&!still()?el.getBoundingClientRect():null,tops=rowTops(),d=takeOut("bets",id,function(b){return title(b)||"Bet"});
  save();all();ghost(rect);flip(tops);d.say()}
 function delRec(l,id){var d=takeOut(l,id,function(x){var t=entryText(l,x);return t[1]+(t[2]&&l!=="tx"?", "+t[2]:"")});if(d){save();all();d.say()}}
@@ -2393,48 +2468,49 @@ function skRows(n){var h="";for(var i=0;i<n;i++)h+='<div class="skrow"><div clas
 function rKPI(){
  var skel=loading();$("cCum").parentNode.classList.toggle("skc",skel);
  if(skel){$("kpi").innerHTML=skTiles(4);$("kpiNote").classList.add("hide");$("kpi2").innerHTML=skTiles(3);$("kpi3").innerHTML=skTiles(2);$("recent").innerHTML=skRows(4);
-  $("repStake").innerHTML=skRows(2);$("repDow").innerHTML=skRows(2);$("cumVal").textContent="";$("limBar").classList.add("hide");$("limLate").innerHTML="";$("dashPend").classList.add("hide");$("dashDay").classList.add("hide");return}
+  $("repStake").innerHTML=skRows(2);$("repDow").innerHTML=skRows(2);$("cumVal").textContent="";$("limBar").classList.add("hide");$("limLate").innerHTML="";$("dashPend").classList.add("hide");$("dashDay").classList.add("hide");$("ccyAsk").classList.add("hide");$("fxAsk").classList.add("hide");return}
  var fM=function(v){return M(v)},fP=function(v){return v.toFixed(1)+"%"};
  var rs=rows(),s=stats(rs),br=betOnly(rs),cn=rs.length-br.length,q=cn?stats(br):s,cs=cn?stats(rs.filter(isCas)):null,sk=streaks(bets(br)),dd=drawdown(rs),on=openNet(),orows=openRows(),total=s.net+on;
- var flat=q.n-q.w-q.l,oc=F.prod==="Casino",only=cn?" &middot; betting only":"";     /* q: the per-bet figures leave casino rounds out while both are shown */
+ var flat=q.n-q.w-q.l-q.fl,oc=F.prod==="Casino",only=cn?" &middot; betting only":"";     /* q: the per-bet figures leave casino rounds out while both are shown */
  $("kpi").innerHTML=tiles([
-  ["Profit / loss",M(total),(oc?"rounds ":cn?"betting ":"bets ")+M(q.netBets)+(cn?" &middot; casino "+M(cs.netBets):"")+(s.rolls?" &middot; monthly roll-ups "+M(s.net-s.netBets):"")+(orows.length?" &middot; carried over "+M(on):""),cl(total),{v:total,f:fM}],
-  [oc?"Winning rounds":"Strike rate",q.win.toFixed(1)+"%",q.w+" won &middot; "+q.l+" lost"+(flat?" &middot; "+flat+" level":"")+(q.co&&!oc?" &middot; "+q.co+" cashed out":"")+only,q.win>=50?"up":"dn",{v:q.win,f:fP}],
-  [oc?"Avg profit per round":"Avg profit per bet",M(q.exp),"over "+many(q.n,oc?"round":"bet")+only,cl(q.exp),{v:q.exp,f:fM}],
-  ["Won per 1 lost",q.pf===Infinity?"&infin;":q.pf.toFixed(2),"winnings &divide; losses &middot; above 1 is profit"+only,q.pf>1?"up":(q.pf<1?"dn":"wn"),{v:q.pf,f:function(v){return v.toFixed(2)}}]]);
+  ["Profit / loss",M(total),(oc?"rounds ":cn?"betting ":"bets ")+Mw(cn?q.net:q.netBets)+(cn?" &middot; casino "+Mw(cs.net):"")+(s.rolls&&!cn?" &middot; monthly roll-ups "+Mw(s.net-s.netBets):"")+(orows.length?" &middot; carried over "+Mw(on):""),cl(total),{v:total,f:fM}],
+  [oc?"Winning rounds":"Strike rate",q.nc?q.win.toFixed(1)+"%":"&mdash;",q.w+" won &middot; "+q.l+" lost"+(q.fl?" &middot; "+many(q.fl,"free bet")+" lost":"")+(flat?" &middot; "+flat+" level":"")+(q.co&&!oc?" &middot; "+q.co+" cash-out"+(q.co===1?"":"s")+" included":"")+only,!q.nc?"":q.win>=50?"up":"dn",q.nc?{v:q.win,f:fP}:null],
+  [oc?"Avg profit per round":"Avg profit per bet",q.n?M(q.exp):"&mdash;","over "+many(q.n,oc?"round":"bet")+only,cl(q.exp),q.n?{v:q.exp,f:fM}:null],
+  ["Won per 1 lost",!(q.w+q.l)?"&mdash;":q.pf===Infinity?"&infin;":q.pf.toFixed(2),"winnings &divide; losses &middot; above 1 is profit"+only,!(q.w+q.l)?"":q.pf>1+1e-9?"up":(q.pf<1-1e-9?"dn":"wn"),q.w+q.l?{v:q.pf,f:function(v){return v.toFixed(2)}}:null]]);
  /* say plainly which figures cover individual bets only, so a healthy ratio next to an overall loss is not a puzzle */
- $("kpiNote").classList.toggle("hide",!s.rolls);
- $("kpiNote").textContent=s.rolls?(oc?"Winning rounds, average profit per round, won per 1 lost and average win : average loss cover your "+many(q.n,"round")+" only. Your ":"Strike rate, average profit per bet, won per 1 lost and average win : average loss cover your "+q.n.toLocaleString("en-US")+" individual bets only. Your ")+s.rolls+" monthly roll-up"+(s.rolls===1?"":"s")+" count in profit / loss, staked and yield.":"";
+ var gone=S.openings.length&&!orows.length?"Your carried-over result is not in this view. It counts under All, or when you filter by its platform. ":"";
+ $("kpiNote").classList.toggle("hide",!s.rolls&&!gone);
+ $("kpiNote").textContent=gone+(s.rolls?(oc?"Winning rounds, average profit per round, won per 1 lost and average win : average loss cover your "+many(q.n,"round")+" only. Your ":"Strike rate, average profit per bet, won per 1 lost and average win : average loss cover your "+many(q.n,"individual bet")+" only. Your ")+s.rolls+" monthly roll-up"+(s.rolls===1?"":"s")+" count"+(s.rolls===1?"s":"")+" in profit / loss, staked and yield.":"");
  $("kpi3").innerHTML=tiles([
   ["Current streak",sk.cur+" day"+(sk.cur===1?"":"s"),sk.curT==="W"?"winning":sk.curT==="L"?"losing":"&mdash;",sk.curT==="W"?"up":sk.curT==="L"?"dn":""],
   ["Longest streaks",sk.bw+"W &middot; "+sk.bl+"L","best / worst run of days"]]);
  $("kpi2").innerHTML=tiles([
   ["Avg win : avg loss",q.payoff?q.payoff.toFixed(2)+" : 1":"&mdash;","a typical win against a typical loss"+only,"",q.payoff?{v:q.payoff,f:function(v){return v.toFixed(2)+" : 1"}}:null],
-  ["Yield (ROI)",s.roi.toFixed(1)+"%",(cn&&q.staked>0&&cs.staked>0?"betting "+q.roi.toFixed(1)+"% &middot; casino "+cs.roi.toFixed(1)+"%":"profit / loss as a share of "+M(s.staked)+" staked"),cl(s.roi),{v:s.roi,f:fP}],
-  ["Worst downswing",M(dd.mdd),"biggest drop from a high point",dd.mdd<0?"dn":"",{v:dd.mdd,f:fM}]]);
+  ["Yield (ROI)",s.roi.toFixed(1)+"%",(cn&&q.staked>0&&cs.staked>0?"betting "+q.roi.toFixed(1)+"% &middot; casino "+cs.roi.toFixed(1)+"%":M(s.net)+" on "+M(s.staked)+" staked")+(orows.length?" &middot; carried over not counted":""),cl(s.roi),{v:s.roi,f:fP}],
+  ["Worst downswing",M(dd.mdd),"biggest drop from a high point, day by day",dd.mdd<0?"dn":"",{v:dd.mdd,f:fM}]]);
  var c=cum(rs,CR==="30"?30:0),ac=tok("--ac"),cv=c[c.length-1].y;
  var fC=function(v){return (v>0?"+":"")+M(v)};$("cumVal").textContent=fC(cv);$("cumVal").className="num "+cl(cv);numSpec("cum",cv,fC,cl(cv),esc(fC(cv)));
  mk("cCum","line",{datasets:[{data:c,borderColor:ac,borderWidth:2,pointRadius:0,pointHitRadius:6,tension:0,fill:"start",backgroundColor:ac+"1f"}]},{time:true,reveal:true,sig:CR+"|"+c.length+"|"+cv+"|"+c[0].x});
  $("patN").textContent=cn?"betting only":"individual bets only, monthly roll-ups left out";
- bucket("repStake",bets(br),sband,DIMS.stake.o);
+ bucket("repStake",bets(br),sband,DIMS.stake.o());
  bucket("repDow",bets(br),function(b){return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(b.date+"T12:00:00").getDay()]},["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]);
- rPer();rFund();fetchPx(false);
+ rPer();rFund();fetchPx(false);rCcy();rFxAsk();
  var ls=limState(),lb=$("limBar"),dr=dayRisk(),near=ls.level==="warn"||(ls.level==="ok"&&dr.m>0&&dr.last<=dr.lim*.25);rLate();
  lb.classList.toggle("hide",ls.level==="off");lb.classList.toggle("warn2",near);lb.classList.toggle("bad",ls.level==="bad");
- if(ls.level!=="off"){var pc=Math.round(ls.p*100),lp=Math.min(1,ls.p).toFixed(3);
-  $("limTxt").innerHTML=ls.level==="bad"?"<strong>Daily loss limit reached.</strong> Today "+ML(ls.v)+" against a limit of "+ML(ls.lim):
-   ls.v<0?"Today "+ML(ls.v)+" of your "+ML(ls.lim)+" daily loss limit":"Today "+(ls.v>0?"+":"")+ML(ls.v)+(ls.n?"":" (no settled bets yet)")+" &middot; daily loss limit "+ML(ls.lim);
+ if(ls.level!=="off"){var pc=pcOf(ls.p),lp=Math.min(1,ls.p).toFixed(3);
+  $("limTxt").innerHTML=ls.level==="bad"?"<strong>Daily loss limit reached.</strong> Today "+MB(ls)+" against a limit of "+ML(ls.lim):
+   ls.v<0?"Today "+MB(ls)+" of your "+ML(ls.lim)+" daily loss limit":"Today "+(ls.v>0?"+":"")+MB(ls)+(ls.n?"":" (no bets placed today are settled yet)")+" &middot; daily loss limit "+ML(ls.lim);
   $("limPct").textContent=pc+"%";numSpec("lim",pc,function(v){return Math.round(v)+"%"},near?"warn":ls.level,pc+"%");
   if(LIMP!==lp){anim($("limFill"),[{transform:"scaleX("+LIMP+")"},{transform:"scaleX("+lp+")"}],450);LIMP=lp}
   $("limFill").style.transform="scaleX("+lp+")";$("limWait").style.left=(lp*100).toFixed(1)+"%";$("limWait").style.width=(Math.max(0,Math.min(1-lp,(dr.lim-dr.last)/dr.lim-lp))*100).toFixed(1)+"%";
   var sub=ls.level==="bad"?"Stopping here is the plan you set for yourself."+(dr.m?" "+fcy(dr.open,limCcy())+" more is waiting for a result.":""):dayText(dr);
   $("limSub").textContent=sub;$("limTrack").setAttribute("aria-valuenow",Math.min(100,pc));$("limTrack").setAttribute("aria-valuetext",sub)}
- var pn=pend(),pst=pn.reduce(function(a,b){return a+sU(b)},0);$("dashPend").classList.toggle("hide",!pn.length);
+ var pn=openBets(),pst=pn.reduce(function(a,b){return a+b.stake},0);$("dashPend").classList.toggle("hide",!pn.length);
  $("dashPend").innerHTML=pn.length?'<span><b>'+pn.length+' bet'+(pn.length===1?'':'s')+' waiting for a result</b> &middot; '+M(pst)+' at stake, not counted yet</span><span class="nw">Settle &rarr;</span>':'';
  /* the last day with results, one tap from its details */
  var ld=rs.reduce(function(m,b){return !roll(b)&&b.date>m&&b.date<=today()?b.date:m},""),la=ld?rs.filter(function(b){return b.date===ld}):[],lt=ld?dayTot(la)[ld]:null;
  $("dashDay").classList.toggle("hide",!ld);if(ld){$("dashDay").dataset.day=ld;
-  $("dashDay").innerHTML='<span><b>'+(ld===today()?"Today":ld===ymd(Date.now()-864e5)?"Yesterday":esc(dayName(ld)))+'</b> <span class="mut">'+dayCount(lt).replace(/^(\S+ bets?)/,"$1, "+wonOf(la.filter(function(b){return !isCas(b)&&!roll(b)}))+" won")+'</span></span><span class="num '+cl(lt.v)+'">'+(lt.v>0?"+":"")+M(lt.v)+' ›</span>'}
+  $("dashDay").innerHTML='<span><b>'+(ld===today()?"Today":ld===ymd(Date.now()-864e5)?"Yesterday":esc(dayName(ld)))+'</b> <span class="mut">'+dayCount(lt).replace(/^(\S+ bets?)/,"$1, "+wonOf(la.filter(function(b){return !isCas(b)&&!roll(b)}))+" won")+'</span></span><span class="num '+cl(lt.v)+'">'+(z0(lt.v)>0?"+":"")+M(lt.v)+' ›</span>'}
  var rec=br.slice().sort(byNew).slice(0,10);
  $("recent").innerHTML=rec.length?tbl(rec):empty();
  runNums($("dash"));
@@ -2447,20 +2523,21 @@ function bucket(id,rs,fn,order){
  $(id).innerHTML=ks.length?'<table><tbody>'+ks.map(function(k){return '<tr><td>'+esc(k)+' <span class="mut sm">'+n[k]+'</span></td><td class="n '+cl(g[k])+'">'+M(g[k])+'</td></tr>'}).join("")+'</tbody></table>':'<div class="empty">No data.</div>';
 }
 function dayHead(d,x){return '<tr class="dh"><td colspan="11"><button class="dhb" data-day="'+esc(d)+'"><span><b>'+esc(dayName(d))+'</b> <span class="mut">'+dayCount(x)+'</span></span><span class="num '+cl(x.v)+'">'+M(x.v)+'</span></button></td></tr>'}
+function fcyS(v,c){return c+" "+fnum(r2(v))}
 /* days: the totals per day; with them every day gets a heading */
 function tbl(rs,days){var last="";
  return '<table class="jt'+(days?" days":"")+'"><thead><tr><th>Result</th><th class="c-dt">Date</th><th>Platform</th><th>Bet</th><th class="n c-lg">Legs</th>'+
  '<th class="n">Stake</th><th class="n">Odds</th><th class="n c-rt">Returned</th><th class="n">P/L</th><th class="c-tg">Tags</th><th></th></tr></thead><tbody>'+
- rs.map(function(b){var p=pl(b),o=b.outcome,stl=typeOf(b)==="Monthly roll-up"?(p>0?"UP":p<0?"DOWN":"FLAT"):o==="CASHOUT"?cashWord(b,p):o==="VOID"?"VOID":o==="WON"?"WON":o==="LOST"?"LOST":(p>0?"WIN":p<0?"LOSS":"FLAT");
+ rs.map(function(b){var own=S.disp==="USD"&&isCas(b)&&!roll(b)&&b.ccy!=="USD",mo=function(u,v){return own?(v<0?"-":"")+fcyS(Math.abs(v),b.ccy):M(u)},p=pl(b),o=b.outcome,stl=typeOf(b)==="Monthly roll-up"?(p>0?"UP":p<0?"DOWN":"FLAT"):o==="CASHOUT"?cashWord(b,p):o==="VOID"?"VOID":o==="WON"?"WON":o==="LOST"?"LOST":(p>0?"WIN":p<0?"LOSS":"FLAT");
   var h=days&&b.date!==last?dayHead(b.date,days[b.date]):"";last=b.date;
   return h+'<tr data-row="'+esc(b.id)+'"'+(isCas(b)&&!roll(b)?' class="cas"':'')+'><td class="c-st"><span class="pill '+(p>0?"pw":p<0?"pl":"pn")+'">'+stl+'</span></td>'+
   '<td class="c-dt" style="white-space:nowrap">'+esc(b.date)+(b.time?' <span class="mut sm">'+esc(b.time)+'</span>':'')+'</td><td class="c-pf"><span class="gn">'+logo(b.platform)+'<span>'+esc(b.platform)+'<span class="jsub">'+esc(prodOf(b))+' &middot; '+esc(typeOf(b))+(days&&b.time?'<span class="tmi"> &middot; '+esc(b.time)+'</span>':'')+'</span></span></span></td><td class="c-mk">'+esc(title(b))+(b.market&&(b.event||b.selection)?'<div class="mut sm">'+esc([b.event,b.selection].filter(Boolean).join(" – "))+'</div>':'')+(b.mtype?'<div class="mut sm">'+esc(b.mtype)+'</div>':'')+(b.betId?'<div class="mut sm">Bet ID '+esc(b.betId)+'</div>':'')+(b.note?'<div class="mut sm">'+esc(b.note)+'</div>':'')+'</td><td class="n c-lg" data-l="Legs">'+(b.legs==null?"&mdash;":b.legs)+
-  '</td><td class="n c-sk" data-l="Stake">'+M(faceU(b))+(b.ccy!=="USD"?'<span class="jsub">'+fcy(b.stake,b.ccy)+' @ '+(+erate(b)).toLocaleString(undefined,{maximumFractionDigits:4})+'</span>':'')+'</td><td class="n c-od" data-l="Odds">'+(b.odds||isCas(b)&&!roll(b)&&o==="LOST"?f2(b.odds||0):"&mdash;")+
-  '</td><td class="n c-rt" data-l="Returned">'+M(ret(b))+'</td><td class="n c-pl '+cl(p)+'">'+M(p)+'</td><td class="c-tg">'+
+  '</td><td class="n c-sk" data-l="Stake">'+mo(faceU(b),b.stake)+(b.ccy!==S.disp?'<span class="jsub">'+fcy(b.stake,b.ccy)+(b.ccy==="USD"?'':' @ '+(+erate(b)).toLocaleString(undefined,{maximumFractionDigits:4}))+'</span>':'')+'</td><td class="n c-od" data-l="Odds">'+(b.odds||isCas(b)&&!roll(b)&&o==="LOST"?f2(b.odds||0):"&mdash;")+
+  '</td><td class="n c-rt" data-l="Returned">'+mo(ret(b),b.payout||0)+'</td><td class="n c-pl '+cl(p)+'">'+mo(p,(b.payout||0)-(b.free?0:b.stake))+'</td><td class="c-tg">'+
   (b.tags||[]).map(function(t){return '<span class="tag">'+esc(t)+'</span>'}).join("")+
   (b.mist||[]).map(function(t){return '<span class="tag bad">'+esc(t)+'</span>'}).join("")+
   (b.sport?'<span class="tag">'+esc(b.sport.toLowerCase())+'</span>':'')+(b.live&&(b.tags||[]).indexOf("live")<0?'<span class="tag">live</span>':'')+
-  (b.free?'<span class="pill pm" style="margin-left:2px">free bet</span>':'')+(b.boost?'<span class="pill pn" style="margin-left:2px">boost +'+(+b.boost)+'%</span>':'')+(b.legsVoid?'<span class="pill pn" style="margin-left:2px">'+b.legsVoid+' void</span>':'')+
+  (b.free?'<span class="pill pm" style="margin-left:2px">free bet</span>':'')+(b.boost?'<span class="pill pn" style="margin-left:2px">boost +'+(+b.boost)+'%</span>':'')+(b.legsVoid?'<span class="pill pn" style="margin-left:2px">'+b.legsVoid+' void'+(b.adjOdds>1?', paid at '+f2(b.adjOdds):'')+'</span>':'')+
   (b.chain?'<span class="pill pn" style="margin-left:2px">step '+b.chain.step+'/'+b.chain.of+'</span>':'')+
   '</td><td class="n c-dl" style="white-space:nowrap"><button class="xs" data-edit="'+esc(b.id)+'" aria-label="Edit bet">Edit</button><button class="xs d" data-del="'+esc(b.id)+'" aria-label="Delete bet">Delete</button></td></tr>'}).join("")+'</tbody></table>';
 }
@@ -2471,10 +2548,10 @@ function roGrow(o,plat){var t=taxed(plat)?(S.tax||0):0;return 1+(o-1)*(1-t)}
 function roProj(stake,o,n,plat){var g=roGrow(o,plat);return {end:stake*Math.pow(g,n),mult:Math.pow(g,n),gross:Math.pow(o,n),chance:Math.pow(1/o,n)*100,t:taxed(plat)}}
 function pct(v){return v>=10?v.toFixed(0)+"%":v>=1?v.toFixed(1)+"%":"1 in "+Math.round(100/v).toLocaleString()}
 /* the rest of the rollover, one row per step, so every figure can be checked */
-function roPlan(amt,o,from,to,plat,ccy){
+function roPlan(amt,o,from,to,plat,ccy,on){
  var t=taxed(plat)?(S.tax||0):0,st=amt,ch=100,rows="";
- for(var i=from;i<=to;i++){var gr=st*o,tx=(gr-st)*t,nx=gr-tx;ch=ch/o;
-  rows+='<tr><td class="n">'+i+'</td><td class="n">'+fc(st,ccy)+'</td><td class="n">'+fc(gr,ccy)+'</td>'+(t?'<td class="n">-'+fc(tx,ccy)+'</td>':'')+'<td class="n">'+fc(nx,ccy)+'</td><td class="n mut">'+pct(ch)+'</td></tr>';st=nx}
+ for(var i=from;i<=to;i++){var od=on>1&&i===from?on:o,gr=st*od,tx=(gr-st)*t,nx=gr-tx;ch=ch/od;
+  rows+='<tr><td class="n">'+i+'</td><td class="n">'+fc(st,ccy)+'</td><td class="n">'+fc(gr,ccy)+(od!==o?' <span class="mut sm">at '+od.toFixed(2)+'</span>':'')+'</td>'+(t?'<td class="n">-'+fc(tx,ccy)+'</td>':'')+'<td class="n">'+fc(nx,ccy)+'</td><td class="n mut">'+pct(ch)+'</td></tr>';st=nx}
  return '<details class="ro-plan"><summary>See each step</summary><div style="overflow-x:auto"><table><thead><tr><th class="n">Step</th><th class="n">Stake</th><th class="n">Win at '+o.toFixed(2)+'</th>'+(t?'<th class="n">Tax '+(t*100).toFixed(0)+'%</th>':'')+'<th class="n">Next stake</th><th class="n">Chance to get this far</th></tr></thead><tbody>'+rows+'</tbody></table></div></details>'}
 function roPrev(){
  var st=parseFloat($("roS").value),n=parseInt($("roN").value,10),o=parseFloat($("roO").value),plat=$("roP").value,ccy=$("roC").value;
@@ -2498,14 +2575,14 @@ function chainNow(c){
 function rRo(){
  var act=[],hist=[];
  (S.chains||[]).forEach(function(c){var n=chainNow(c);(n.st==="active"?act:hist).push({c:c,n:n})});
- $("roActive").innerHTML=act.length?act.map(function(x){var c=x.c,n=x.n,nx=n.step+1,dots="";
+ $("roActive").innerHTML=act.length?act.map(function(x){var c=x.c,n=x.n,nx=n.step+1,po=c.pending?c.pending.odds:1,lf=c.target-n.step-(c.pending?1:0),dots="";
   for(var i=1;i<=c.target;i++)dots+='<i class="'+(i<=n.step?"w":i===nx?(c.pending?"p":"c"):"")+'"></i>';
   return '<div class="ro"><div class="ro-h"><span class="gn">'+logo(c.platform)+'<strong>'+esc(c.name)+'</strong><span class="mut sm">'+esc(c.platform)+' &middot; started '+esc(c.date)+'</span></span>'+
    '<span class="pill pm">Step '+nx+' of '+c.target+(c.pending?' &middot; waiting for result':'')+'</span></div>'+
    '<div class="ro-steps">'+dots+'</div>'+
    '<div class="ro-amt"><span>Started with<b>'+fc(c.start,c.ccy)+'</b></span><span>Riding now<b class="'+cl(n.amt-c.start)+'">'+fc(n.amt,c.ccy)+'</b></span><span>Multiplier so far<b class="'+cl(n.amt-c.start)+'">&times;'+(n.amt/c.start).toFixed(2)+'</b></span>'+
-   (c.odds?'<span>If the rest win at '+c.odds.toFixed(2)+'<b>'+fc(roProj(n.amt,c.odds,c.target-n.step,c.platform).end,c.ccy)+'</b></span><span>Chance of finishing<b>'+pct(roProj(1,c.odds,c.target-n.step,c.platform).chance)+'</b></span>':'')+'</div>'+
-   (c.odds?roPlan(n.amt,c.odds,nx,c.target,c.platform,c.ccy):'')+
+   (c.odds?'<span>If the rest win at '+c.odds.toFixed(2)+'<b>'+fc(roProj(n.amt*po,c.odds,lf,c.platform).end,c.ccy)+'</b></span><span>Chance of finishing<b>'+pct(roProj(1,c.odds,lf,c.platform).chance/po)+'</b></span>':'')+'</div>'+
+   (c.odds?roPlan(n.amt,c.odds,nx,c.target,c.platform,c.ccy,po):'')+
    (c.pending?
     '<div class="ro-p"><div class="ro-pt"><span><strong>Step '+nx+' placed</strong> <span class="mut sm">on '+esc(c.pending.date)+'</span></span><span class="pill pm">Waiting for result</span></div>'+
     '<div class="ro-pv"><span>Bet<b style="font-family:var(--sans);font-size:14px">'+esc(c.pending.event||"No event name")+'</b></span><span>Odds<b>'+c.pending.odds.toFixed(2)+'</b></span><span>Stake<b>'+fc(n.amt,c.ccy)+'</b></span><span>Returns if it wins<b class="up">'+fc(n.amt*c.pending.odds,c.ccy)+'</b></span></div>'+
@@ -2516,9 +2593,9 @@ function rRo(){
    :
     '<div class="ro-f"><div><label for="roDt-'+c.id+'">Date placed</label><input type="date" id="roDt-'+c.id+'" name="step-date" value="'+today()+'"></div>'+
     '<div><label for="roE-'+c.id+'">Event</label><input id="roE-'+c.id+'" name="step-event" placeholder="e.g. Arsenal to win" value="'+esc(c.draft&&c.draft.event||"")+'"></div>'+
-    '<div><label for="roO-'+c.id+'">Odds</label><input type="number" min="1" step="any" inputmode="decimal" id="roO-'+c.id+'" name="step-odds" value="'+(c.draft&&c.draft.odds||c.odds||"")+'"></div></div>'+
+    '<div><label for="roO-'+c.id+'">Odds</label><input type="text" data-dec inputmode="decimal" id="roO-'+c.id+'" name="step-odds" value="'+(c.draft&&c.draft.odds||c.odds||"")+'"></div></div>'+
     '<div class="ro-b"><button class="p" data-roplace="'+c.id+'">Place step '+nx+'</button>')+
-   '<div style="flex:1"></div>'+(n.step?'<button data-ro="STOP" data-id="'+c.id+'">Stop &amp; keep '+fc(n.amt,c.ccy)+'</button><button data-rundo="'+c.id+'">Undo last step</button>':'')+
+   '<div style="flex:1"></div>'+(n.step&&!c.pending?'<button data-ro="STOP" data-id="'+c.id+'">Stop &amp; keep '+fc(n.amt,c.ccy)+'</button>':'')+(n.step&&!c.pending?'<button data-rundo="'+c.id+'">Undo last step</button>':'')+
    '<button class="d" data-rodel="'+c.id+'">Delete</button></div></div>'}).join(""):'';
  $("roHist").innerHTML=hist.length?'<h2 style="margin-top:14px">Finished rollovers</h2><table><thead><tr><th>Rollover</th><th>Started</th><th class="n">Steps</th><th>Result</th><th class="n">Start</th><th class="n">Took home</th><th class="n">Multiplier</th><th class="n">P/L</th><th></th></tr></thead><tbody>'+
   hist.sort(function(a,b){return b.c.date.localeCompare(a.c.date)}).map(function(x){var c=x.c,n=x.n,home=n.st==="lost"?0:n.amt,res=home-c.start;
@@ -2533,6 +2610,7 @@ function rRo(){
   d.say(DELS.length===1+bs.length?"Rollover deleted"+(bs.length?", with its "+many(bs.length,"bet"):"")+".":"")})});
 }
 function roFind(id){return (S.chains||[]).filter(function(c){return c.id===id})[0]}
+function stepRate(c,pd){return !c.ccy||c.ccy==="USD"?1:fxDay(c.ccy,pd.date||today())||formRate(c.ccy)}
 function roStep(id,kind){
  var c=roFind(id);if(!c)return;var n=chainNow(c);if(n.st!=="active"){toast("This rollover has already finished.");return}
  var pd=c.pending;if(!pd){toast("Place the bet first.");return}
@@ -2541,16 +2619,18 @@ function roStep(id,kind){
  var pay=kind==="WON"?stake*odds:kind==="CASHOUT"?cash:kind==="VOID"?stake:0;
  delete c.pending;delete c.draft;
  S.bets.push({id:uid(),date:pd.date||today(),platform:c.platform,product:c.product||"Sports",etype:"Single",market:(ev||c.name)+" (rollover step "+step+")",legs:1,stake:r2(stake),ccy:c.ccy,
-  odds:odds>1?odds:0,outcome:kind,payout:r2(pay),tags:["rollover"],mist:[],note:"",chain:{id:c.id,step:step,of:c.target}});stamp(S.bets[S.bets.length-1]);
+  rate:stepRate(c,pd),odds:odds>1?odds:0,outcome:kind,payout:r2(pay),tags:["rollover"],mist:[],note:"",chain:{id:c.id,step:step,of:c.target}});stamp(S.bets[S.bets.length-1]);
  save();all();
  var m=chainNow(c),bid=S.bets[S.bets.length-1].id;
- toast(kind==="LOST"?"Rollover lost at step "+step+".":kind==="VOID"?"Step "+step+" void. Stake carried over; place the step again.":m.st==="done"?"Rollover complete! You're taking home "+fc(m.amt,c.ccy)+".":"Step "+step+" logged. Next stake: "+fc(m.amt,c.ccy)+".",{label:"Undo",ms:9000,k:"set",fn:function(){unstep(id,bid,pd)}});
+ toast((kind==="LOST"?"Rollover lost at step "+step+".":kind==="VOID"?"Step "+step+" void. Stake carried over; place the step again.":m.st==="done"?"Rollover complete! You're taking home "+fc(m.amt,c.ccy)+".":"Step "+step+" logged. Next stake: "+fc(m.amt,c.ccy)+".")+onDay({date:pd.date||today()}),{label:"Undo",ms:9000,k:"set",fn:function(){unstep(id,bid,pd)}});
 }
+/* a result counts on the day the bet was placed. Said when that isn't today */
+function onDay(b){return b.date<today()?" Counted on "+dayMon(b.date)+", the day you placed it.":""}
 function unstep(id,bid,pd){var c=roFind(id),bs=c?chainBets(c):[],l=bs[bs.length-1];
  if(!c||c.pending||c.stopped||!l||l.id!==bid){toast("This rollover was changed since then, so nothing was undone.");return}
  if(EDIT===bid)resetForm();S.bets=S.bets.filter(function(x){return x.id!==bid});delete c.draft;c.pending=pd;save();all();toast("Step "+l.chain.step+" is waiting for its result again.")}
 document.addEventListener("click",function(e){var t=e.target.closest("[data-roplace],[data-roedit]");if(!t)return;
- if(t.dataset.roplace){var id=t.dataset.roplace,c=roFind(id),o=parseFloat($("roO-"+id).value);
+ if(t.dataset.roplace){var id=t.dataset.roplace,c=roFind(id),o=odVal("roO-"+id);
   if(!(o>1)){toast("Enter the odds for this step.");$("roO-"+id).focus();return}
   c.pending={date:$("roDt-"+id).value||today(),event:$("roE-"+id).value.trim(),odds:o};delete c.draft;save();all();
   toast("Step placed. Come back and mark it won or lost when it settles.");return}
@@ -2569,6 +2649,7 @@ $("roStart").onclick=function(){
  var st=parseFloat($("roS").value),nn=parseInt($("roN").value,10);
  if(!(st>0)){toast("Enter a starting stake.");$("roS").focus();return}
  if(!(nn>=2&&nn<=50)){toast("Choose between 2 and 50 steps.");return}
+ if($("roO").value.trim()&&!(odVal("roO")>1)){toast("Check the odds, for example 1.50.");$("roO").focus();return}
  S.chains.push({id:uid(),name:$("roM").value.trim()||nn+"-step rollover"+(parseFloat($("roO").value)>1?" @ "+parseFloat($("roO").value).toFixed(2):""),platform:$("roP").value||"Unknown",product:$("roPr").value,ccy:$("roC").value,start:st,target:nn,odds:parseFloat($("roO").value)>1?parseFloat($("roO").value):null,date:$("roD").value||today()});
  $("roS").value="";$("roM").value="";$("roO").value="";roPrev();$("roNew").open=false;save();all();toast("Rollover started. Place step 1 when you\u2019ve made the bet.");
 };
@@ -2588,7 +2669,7 @@ function unsettle(j){var b=byId(S.bets)[j.id];
 function pendHTML(ps,js){js=js||{};return ps.map(function(b){if(js[b.id])return justHTML(js[b.id],b);var pot=autoPay(b.stake,b.odds,optOf(b)),id=esc(b.id);
  return '<div class="ro-p pd" data-row="'+id+'"><div class="ro-pt"><span class="gn">'+logo(b.platform)+'<span><strong>'+esc(title(b)||"Bet")+'</strong><span class="jsub">'+esc(b.platform)+' &middot; '+esc(prodOf(b))+' &middot; '+esc(typeOf(b))+(b.legs>1?' &middot; '+b.legs+' legs':'')+(b.sport?' &middot; '+esc(b.sport):'')+(b.live?' &middot; live':'')+'</span></span></span><span class="pill pm">Pending</span></div>'+
   '<div class="sub2">Placed '+esc(b.date)+(b.time?' at '+esc(b.time):'')+(b.betId?' &middot; Bet ID '+esc(b.betId):'')+'</div>'+
-  '<div class="ro-pv"><span>'+(b.free?"Free bet":"Stake")+'<b>'+fcy(b.stake,b.ccy)+'</b></span><span>Odds<b>'+(b.odds>1?(+b.odds).toFixed(2):"&mdash;")+'</b></span><span>Returns if it wins<b class="up">'+(pot!=null?fcy(pot,b.ccy):"&mdash;")+'</b></span>'+(b.boost?'<span>Boost<b>+'+(+b.boost)+'%</b></span>':'')+(b.ccy!=="USD"?'<span>Rate<b>'+(+erate(b)).toLocaleString(undefined,{maximumFractionDigits:4})+'</b></span>':'')+'</div>'+
+  '<div class="ro-pv"><span>'+(b.free?"Free bet":"Stake")+'<b>'+fcy(b.stake,b.ccy)+'</b></span><span>Odds<b>'+(b.legsVoid>0&&b.adjOdds>1?f2(b.adjOdds)+" (was "+f2(b.odds)+")":b.odds>1?(+b.odds).toFixed(2):"&mdash;")+'</b></span><span>Returns if it wins<b class="up">'+(pot!=null?fcy(pot,b.ccy):"&mdash;")+'</b></span>'+(b.boost?'<span>Boost<b>+'+(+b.boost)+'%</b></span>':'')+(b.ccy!=="USD"?'<span>Rate<b>'+(+erate(b)).toLocaleString(undefined,{maximumFractionDigits:4})+'</b></span>':'')+'</div>'+
   '<div class="ro-b"><button class="p" data-settle="WON" data-id="'+id+'">Won</button><button class="d" data-settle="LOST" data-id="'+id+'">Lost</button><button data-settle="VOID" data-id="'+id+'">Void</button>'+
   '<span class="ro-ca"><input type="number" min="0" step="any" inputmode="decimal" id="pc-'+id+'" name="cash-out-amount" placeholder="cash-out amount" aria-label="Cash-out amount"><button data-settle="CASHOUT" data-id="'+id+'">Cashed out</button></span>'+
   '<div style="flex:1"></div><button data-edit="'+id+'">Edit</button><button class="d" data-del="'+id+'" aria-label="Delete bet">Delete</button></div></div>'}).join("")}
@@ -2608,7 +2689,7 @@ function settle(id,kind){
  /* a win pulses green and its P&L counts up; a loss fades out in red */
  var el=enter(id,pu>0?"win":pu<0?"loss":"hi");
  if(el&&pu>0&&!still()){var pc=el.querySelector(".c-pl");if(pc)count(pc,0,pu,function(v){return M(v)},450,pc.innerHTML)}
- toast(short(title(b)||"Bet")+": "+gotText(b)+".",{label:"Undo",ms:9000,k:"set",fn:function(){unsettle(j)}});
+ toast(short(title(b)||"Bet")+": "+gotText(b)+"."+onDay(b),{label:"Undo",ms:9000,k:"set",fn:function(){unsettle(j)}});
 }
 var JN=50,JKEY="";
 function rJ(){if(loading()){$("pendWrap").classList.add("hide");$("jTab").innerHTML=skRows(5);return}
@@ -2664,19 +2745,19 @@ var DAYK="",DAYA=false;      /* DAYA: opened from your limits, which count every
 function openDay(k,every){DAYK=k;DAYA=!!every;if(!SH||SH.kind!=="day")openSheet("",[$("dayBox")],{kind:"day"});rDay();$("bsB").scrollTop=0}
 function wonOf(a){return a.filter(function(b){return settled(b)&&pl(b)>0}).length}
 function rDay(){if(!SH||SH.kind!=="day"||!DAYK)return;
- var flt=!!(F.plat||F.prod||F.tag||F.stat||F.legs||F.per!=="all"),dy=(DAYA?'data-every="1" ':'')+'data-day="',A=DAYA?S.bets:rows().concat(pend()),h={},ds,i,a=A.filter(function(b){h[b.date]=1;return b.date===DAYK}).sort(byNew).reverse(),st=a.filter(settled),v=st.reduce(function(x,b){return x+pl(b)},0),g={},T=dayTot(a)[DAYK],sp=a.filter(function(b){return !isCas(b)&&!roll(b)});
+ var flt=!!(F.plat||F.prod||F.tag||F.stat||F.legs||F.per!=="all"),dy=(DAYA?'data-every="1" ':'')+'data-day="',A=DAYA?S.bets:rows().concat(pend()),h={},ds,i,a=A.filter(function(b){h[b.date]=1;return b.date===DAYK}).sort(byNew).reverse(),st=a.filter(settled),v=st.reduce(function(x,b){return x+pl(b)},0),g={},T=dayTot(st)[DAYK],wt=a.length-st.length,sp=a.filter(function(b){return !isCas(b)&&!roll(b)});
  /* a placed rollover step counts for your limits, but is no bet in the list yet */
- var ro=DAYA?openBets(true).filter(function(x){if(x.c)h[x.date]=1;return x.c&&x.date===DAYK}).map(function(x){return '<div class="note">'+esc("A rollover step of "+fcy(chainNow(x.c).amt,x.c.ccy)+" ("+x.c.name+") is waiting for its result.")+'</div>'}).join(""):"";
+ var ro=openBets(DAYA).filter(function(x){if(x.c&&DAYA)h[x.date]=1;return x.c&&x.date===DAYK}).map(function(x){return '<div class="note">'+esc("A rollover step of "+fcy(chainNow(x.c).amt,x.c.ccy)+" ("+x.c.name+") is waiting for its result.")+'</div>'}).join("");
  ds=Object.keys(h).sort();i=ds.indexOf(DAYK);var before=i<0?ds.filter(function(x){return x<DAYK}).pop():ds[i-1],after=i<0?ds.filter(function(x){return x>DAYK})[0]:ds[i+1];
  a.forEach(function(b){var k=siteKey(b);(g[k]=g[k]||[]).push(b)});
  $("bsT").textContent=dayName(DAYK,true);
- function net(x){return '<span class="num '+cl(x)+'">'+(x>0?"+":"")+M(x)+'</span>'}
- $("dayBox").innerHTML=(DAYA&&flt?'<div class="mut sm">Every bet of this day, also the ones your filters hide.</div>':'')+ro+(ro&&!a.length?"":a.length?'<div class="dv">'+net(v)+'<span class="mut">'+dayCount(T).replace(/^(\S+ bets?)/,"$1, "+wonOf(sp)+" won")+'</span></div>'+
+ function net(x){return '<span class="num '+cl(x)+'">'+(z0(x)>0?"+":"")+M(x)+'</span>'}
+ $("dayBox").innerHTML=(DAYA&&flt?'<div class="mut sm">Every bet of this day, also the ones your filters hide.</div>':'')+ro+(ro&&!a.length?"":a.length?'<div class="dv">'+net(v)+'<span class="mut">'+[T?dayCount(T).replace(/^(\S+ bets?)/,"$1, "+wonOf(sp)+" won"):"",wt?wt+" waiting":""].filter(Boolean).join(", ")+'</span></div>'+
    dayNotes(DAYK).map(function(x){return '<div class="note">'+esc(x)+'</div>'}).join("")+
    Object.keys(g).sort(function(x,y){var p=SITES.indexOf(x),q=SITES.indexOf(y);return (p<0?99:p)-(q<0?99:q)||x.localeCompare(y)}).map(function(k){var l=g[k],games={},gk=[],out="";
-    l.forEach(function(b){if(isCas(b)&&!roll(b)){var q=(b.market||"Casino")+"|"+b.ccy;if(!games[q]){games[q]={n:0,s:0,p:0,v:0};gk.push(q)}var x=games[q];x.n++;x.s+=b.free?0:b.stake;x.p+=b.payout||0;x.v+=pl(b);return}
-     out+='<button class="bl" data-ed="'+esc(b.id)+'"><span class="bl-m">'+esc(title(b)||"Bet")+' '+(roll(b)?'':resPill(b))+'<span class="mut sm">'+esc(betSub(b,true))+'</span>'+(b.market&&b.event?'<span class="mut sm">'+esc(b.event)+'</span>':'')+'</span><span class="bl-v '+(settled(b)?cl(pl(b)):"mut")+'">'+(settled(b)?M(pl(b)):M(sU(b))+"<br>at stake")+'</span></button>'});
-    gk.forEach(function(q){var x=games[q],p=q.split("|");out+='<div class="bl"><span class="bl-m">'+esc(p[0])+'<span class="mut sm">'+many(x.n,"round")+' · staked '+fnum(r2(x.s))+' '+esc(p[1])+' · returned '+fnum(r2(x.p))+' '+esc(p[1])+'</span></span><span class="bl-v '+cl(x.v)+'">'+M(x.v)+'</span></div>'});
+    l.forEach(function(b){if(isCas(b)&&!roll(b)){var q=(b.market||"Casino")+"|"+b.ccy;if(!games[q]){games[q]={n:0,s:0,p:0,v:0};gk.push(q)}var x=games[q];x.n++;x.s+=b.free?0:b.stake;x.p+=b.payout||0;if(settled(b))x.v+=pl(b);else x.w=(x.w||0)+1;return}
+     out+='<button class="bl" data-ed="'+esc(b.id)+'"><span class="bl-m">'+esc(title(b)||"Bet")+' '+(roll(b)?'':resPill(b))+'<span class="mut sm">'+esc(betSub(b,true))+'</span>'+(settled(b)&&!roll(b)&&b.payout>0&&b.outcome!=="VOID"?'<span class="mut sm">'+(b.free?'Free bet':M(sU(b))+' staked')+', '+M(ret(b))+' came back</span>':'')+(b.market&&b.event?'<span class="mut sm">'+esc(b.event)+'</span>':'')+'</span><span class="bl-v '+(settled(b)?cl(pl(b)):"mut")+'">'+(settled(b)?M(pl(b)):M(sU(b))+"<br>at stake")+'</span></button>'});
+    gk.forEach(function(q){var x=games[q],p=q.split("|");out+='<div class="bl"><span class="bl-m">'+esc(p[0])+'<span class="mut sm">'+many(x.n,"round")+' · staked '+fnum(r2(x.s))+' '+esc(p[1])+' · returned '+fnum(r2(x.p))+' '+esc(p[1])+(x.w?' · '+x.w+' waiting':'')+'</span></span><span class="bl-v '+cl(x.v)+'">'+M(x.v)+'</span></div>'});
     return '<div class="pbh"><span>'+esc(k)+'</span>'+net(l.filter(settled).reduce(function(x,b){return x+pl(b)},0))+'</div>'+out}).join(""):'<div class="empty">Nothing on this day'+(flt&&!DAYA?" with these filters":"")+'.</div>')+
   '<div class="row dnav">'+(before?'<button '+dy+before+'">‹ '+esc(dayMon(before))+'</button>':'<span></span>')+(a.length&&!(DAYA&&flt)?'<button data-dlist="'+DAYK+'">See the rows</button>':'')+(after?'<button '+dy+after+'">'+esc(dayMon(after))+' ›</button>':'<span></span>')+'</div>'}
 $("dayBox").addEventListener("click",function(e){var b=e.target.closest("[data-ed]"),l=e.target.dataset.dlist;if(b){startEdit(b.dataset.ed);return}
@@ -2699,8 +2780,7 @@ $("chkBox").addEventListener("click",function(e){var d=e.target.dataset,x;functi
  if(d.cdel){delEntry(d.cdel);return}
  if(d.cok){fineIt(d.cok);save();rChk();return}
  if(d.cokall){checkJournal().forEach(function(y){if(y.what===d.cokall)fineIt(y.k)});save();rChk();return}
- if(d.crate&&(x=find(d.crate))&&x.to){var was=x.rows.map(function(b,i){var w=[b.id,b.rate,x.to[i]];b.rate=x.to[i];stamp(b);return w});save();all();
-  toast(many(was.length,"bet")+" corrected.",{label:"Undo",ms:15000,fn:function(){var h=byId(S.bets);was.forEach(function(w){var b=h[w[0]];if(b&&b.rate===w[2]){b.rate=w[1];stamp(b)}});save();all()}})}});
+ if(d.crate&&(x=find(d.crate))&&x.to)useRates(x)});
 function rPB(){var o=$("pbOut");if(!PB){o.innerHTML="";return}
  if(PB.done){o.innerHTML='<div class="note"><strong>'+esc(PB.done.text)+'</strong> Copy the next page and paste it above to go on.</div><div class="row" style="margin-top:9px"><button id="pbUndo">Undo</button></div>';return}
  var C=PB.R.cards,by={new:[],settle:[],differs:[],check:[],deleted:[],gap:[],have:[],twice:[]},nod=0;C.forEach(function(c){by[pbKind(c)].push(c);if(!c.date||c.dated)nod++});
@@ -2727,30 +2807,30 @@ $("pbOut").addEventListener("click",function(e){var t=e.target;if(!PB)return;
  var A=applyLog(PB.R,{by:"you",take:pbTake}),x=A.add.length||A.set.length?cap(runText({n:A.add.length,set:A.set})):"Nothing to add";
  save();all();PB={done:{run:A.run.id,text:x+"."}};$("pbTxt").value="";rPB();toast(x+".")});
 /* bets that are placed but not settled yet (rollover steps waiting for a result). every: whatever the filters show */
-function openBets(every){var out=[];(S.chains||[]).forEach(function(c){if(!c.pending||!(every||platMatch(c.platform)))return;var n=chainNow(c);if(n.st!=="active")return;
- out.push({date:c.pending.date||today(),stake:usd(n.amt,c.ccy),c:c})});
+function openBets(every){var out=[];(S.chains||[]).forEach(function(c){if(!c.pending||!(every||fmatch({platform:c.platform,product:c.product||"Sports",date:c.pending.date||today(),legs:1,tags:["rollover"],mist:[],outcome:"PENDING",stake:1,payout:0,ccy:c.ccy,odds:c.pending.odds})))return;var n=chainNow(c);if(n.st!=="active")return;
+ out.push({date:c.pending.date||today(),stake:n.amt/stepRate(c,c.pending),c:c})});
  pend(every).forEach(function(b){out.push({date:b.date,stake:sU(b),b:b})});return out}
 function rCal(){
  var y=calM.getFullYear(),m=calM.getMonth();
  $("cLbl").textContent=calM.toLocaleString(undefined,{month:"long",year:"numeric"});
- var by={};rows().forEach(function(b){by[b.date]=by[b.date]||{v:0,n:0};by[b.date].v+=pl(b);by[b.date].n++});
+ var by={};rows().forEach(function(b){by[b.date]=1});by=dayTot(rows());
  var op={};openBets().forEach(function(x){var k=x.date;op[k]=op[k]||{n:0,s:0};op[k].n++;op[k].s+=x.stake});
- var first=new Date(y,m,1),start=new Date(first);start.setDate(1-first.getDay());
- var h=["Sun","Mon","Tue","Wed","Thu","Fri","Sat","Week"].map(function(d){return '<div class="hd">'+d+'</div>'}).join("");
+ var first=new Date(y,m,1),start=new Date(first);start.setDate(1-(first.getDay()+6)%7);
+ var h=["Mon","Tue","Wed","Thu","Fri","Sat","Sun","Week"].map(function(d){return '<div class="hd">'+d+'</div>'}).join("");
  var cells="",mt=0;
  for(var wk=0;wk<6;wk++){
-  var wt=0,any=false;
+  var wt=0,any=false,part=false;
   for(var i=0;i<7;i++){
    var d=new Date(start);d.setDate(start.getDate()+wk*7+i);
    var ds=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
    var o=d.getMonth()!==m,e=by[ds],q=o?null:op[ds];
-   if(e&&!o){wt+=e.v;mt+=e.v;any=true}
+   if(o)part=true;if(e&&!o){wt+=e.v;mt+=e.v;any=true}
    var hit=!o&&(e||q);
-   cells+='<div class="cell'+(o?" o":"")+(q&&!e?" open":"")+(hit?' hit" role="button" tabindex="0" data-day="'+ds+'" aria-label="'+esc(dayName(ds))+(e?", "+M(e.v):"")+'"':'"')+(e&&!o?' style="background:'+(e.v>0?"var(--upb)":e.v<0?"var(--dnb)":"var(--s3)")+'"':"")+'>'+
-    '<div class="dnum">'+d.getDate()+'</div>'+(e&&!o?'<div class="amt '+cl(e.v)+'"><span class="ln">'+M(e.v)+'</span><span class="sn">'+Ms(e.v)+'</span></div><div class="mut ln" style="font-size:9px">'+many(e.n,F.prod==="Casino"?"round":"bet")+'</div>':"")+
+   cells+='<div class="cell'+(o?" o":"")+(q&&!e?" open":"")+(hit?' hit" role="button" tabindex="0" data-day="'+ds+'" aria-label="'+esc(dayName(ds))+(e?", "+M(e.v):"")+'"':'"')+(e&&!o?' style="background:'+(z0(e.v)>0?"var(--upb)":z0(e.v)<0?"var(--dnb)":"var(--s3)")+'"':"")+'>'+
+    '<div class="dnum">'+d.getDate()+'</div>'+(e&&!o?'<div class="amt '+cl(e.v)+'"><span class="ln">'+M(e.v)+'</span><span class="sn">'+Ms(e.v)+'</span></div><div class="mut ln" style="font-size:9px">'+dayCount(e)+'</div>':"")+
     (q?'<div class="opn">'+q.n+' open<span class="ln"> &middot; '+M(q.s)+' at stake</span></div>':"")+'</div>';
   }
-  cells+='<div class="cell wk">'+(any?'<div class="dnum">week</div><div class="amt '+cl(wt)+'">'+M(wt)+'</div>':"")+'</div>';
+  cells+='<div class="cell wk">'+(any?'<div class="dnum">'+(part?'in '+MON[m]:'week')+'</div><div class="amt '+cl(wt)+'">'+M(wt)+'</div>':"")+'</div>';
  }
  $("calGrid").innerHTML=h+cells;
  $("cTot").innerHTML='&middot; <span class="'+cl(mt)+'">'+M(mt)+'</span>';
@@ -2768,13 +2848,15 @@ function rEval(){
   '<th class="n">P/L</th><th class="n">Yield</th><th class="n">95% range</th><th class="n">'+w[1]+'</th><th>Verdict</th></tr></thead><tbody>'+
   g.map(function(r){var c=r.items.every(isCas);if(c)cas=1;return '<tr><td class="b-g'+(r.lvl?' child':'')+'">'+(by==="platform"?gname(r,by):'<strong>'+esc(dimLab(by,r.k))+'</strong>')+'</td>'+
    td("b-n",w[0],r.n.toLocaleString("en-US"))+td("b-s","Staked",M(r.staked))+td("b-p","P/L",M(r.net),cl(r.net))+td("b-o","Yield",r.staked>0?r.roi.toFixed(1)+"%":"&mdash;",r.staked>0?cl(r.roi):"")+
-   td("b-c","95% range",r.staked>0?r.lo.toFixed(0)+'% to '+r.hi.toFixed(0)+'%':"&mdash;","mut")+td("b-w",w[1],r.win.toFixed(0)+'%')+
-   '<td class="b-v"><span class="vd">'+(c?'<span class="pill pn">House edge</span>':'<span class="pill '+r.vc+'">'+r.v+'</span>'+(r.n<12?'<span class="mut sm">'+r.n+' of 12 bets</span>':''))+'</span></td></tr>'}).join("")+'</tbody></table>'+
+   td("b-c","95% range",r.rg&&r.staked>0?r.lo.toFixed(0)+'% to '+r.hi.toFixed(0)+'%':"&mdash;","mut")+td("b-w",w[1],r.nc?r.win.toFixed(0)+'%':"&mdash;")+
+   '<td class="b-v"><span class="vd">'+(c?'<span class="pill pn">House edge</span>':by==="platform"&&r.items.some(isCas)?'<span class="mut sm">See below</span>':'<span class="pill '+r.vc+'">'+r.v+'</span>'+(r.nb<12?'<span class="mut sm">'+r.nb+' of 12 bets</span>':''))+'</span></td></tr>'}).join("")+'</tbody></table>'+
   (cas?'<div class="note">Casino games are built to pay back a little less than is staked, so they get no verdict: being ahead there is luck, not an edge.</div>':''):'<div class="empty">Nothing to score yet.</div>';
 }
-function perBar(x,short){var pc=Math.round(x.p*100),cur=x.per==="week"?"since Monday":"this month";
+/* 100% only when the limit is reached */
+function pcOf(p){return p<1?Math.min(99,Math.round(p*100)):Math.round(p*100)}
+function perBar(x,short){var pc=pcOf(x.p),cur=x.per==="week"?"this week":"this month";
  return '<div class="lim'+(x.level==="warn"?" warn2":x.level==="bad"?" bad":"")+'"><div class="lim-h"><span>'+(x.level==="bad"?"<b>"+x.label+": limit reached.</b> ":x.label+": ")+
-  (x.loss>0?"down "+ML(x.loss):x.v>0?"up "+ML(x.v):"level")+" of "+ML(x.lim)+'</span><strong>'+pc+'%</strong></div>'+
+  (x.loss>0?"down "+ML(x.loss)+" of ":(x.v>0?"up "+ML(x.v):"level")+", loss limit ")+ML(x.lim)+'</span><strong>'+pc+'%</strong></div>'+
   '<div class="lim-t" role="progressbar" aria-label="'+esc(x.label)+' loss against your limit" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.min(100,pc)+'"><i style="transform:scaleX('+Math.min(1,x.p).toFixed(3)+')"></i></div>'+
   (short?'':'<div class="mut sm">'+(x.level==="bad"?"Stopping here is the plan you set for yourself. It resets "+(x.per==="week"?"on Monday":"on the 1st")+".":ML(Math.max(0,x.lim-x.loss))+" left "+cur+" &middot; "+x.n+" settled "+(x.prod==="Casino"?"casino ":"")+"bet"+(x.n===1?"":"s"))+'</div>')+'</div>'}
 function rPer(){var ps=perStates(),on=ps.filter(function(x){return x.level!=="off"});
@@ -2782,7 +2864,7 @@ function rPer(){var ps=perStates(),on=ps.filter(function(x){return x.level!=="of
  var hot=on.filter(function(x){return x.level!=="ok"});$("perDash").innerHTML=hot.map(function(x){return perBar(x,true)}).join("")}
 function rCash(){var all=cashSum(S.cash),ca=cashSum(S.cash,"Casino");
  $("cashKpi").innerHTML=tiles([["Casino: money in",M(ca.inn),"deposits",""],["Casino: money out",M(ca.out),"withdrawals",""],
-  ["Casino: overall",M(ca.net),ca.n?(ca.net<0?"you've put in more than you took out":"you've taken out more than you put in"):"no deposits logged yet",cl(ca.net)],
+  ["Casino: overall",M(ca.net),ca.n?(Math.abs(ca.net)<.005?"you've taken out as much as you put in":ca.net<0?"you've put in more than you took out":"you've taken out more than you put in"):"no deposits logged yet",cl(ca.net)],
   ["All platforms",M(all.net),M(all.inn)+" in &middot; "+M(all.out)+" out",cl(all.net)]]);
  var ser=cashSeries(S.cash,"Casino");$("cashBox").classList.toggle("hide",ser.length<2);
  if(ser.length>=2){var c=ser[ser.length-1].y<0?tok("--dn"):tok("--up");mk("cCash","line",{datasets:[{data:ser,borderColor:c,borderWidth:2,pointRadius:2,stepped:true,fill:"origin",backgroundColor:c+"1f"}]},{time:true})}
@@ -2792,7 +2874,7 @@ function rCash(){var all=cashSum(S.cash),ca=cashSum(S.cash,"Casino");
    return '<tr><td><span class="gn">'+logo(k)+'<strong>'+esc(k)+'</strong></span></td><td class="n">'+M(x.inn)+'</td><td class="n">'+M(x.out)+'</td><td class="n '+cl(n)+'">'+M(n)+'</td></tr>'}).join("")+'</tbody></table>'+
   '<details style="margin-top:9px"><summary>Recent deposits and withdrawals</summary><table style="margin-top:6px"><tbody>'+rec.map(function(c){
    return '<tr><td style="white-space:nowrap">'+esc(dShort(c.date))+'</td><td>'+esc(c.platform)+'<div class="mut sm">'+esc({Casino:"casino",Sports:"betting",Shared:"shared wallet"}[c.prod]||"")+(c.note?" &middot; "+esc(c.note):"")+'</div></td>'+
-   '<td class="n '+(c.type==="out"?"up":"dn")+'">'+(c.type==="out"?"+":"&minus;")+esc(fcy(c.amt,c.ccy))+(c.ccy!=="USD"?'<div class="mut sm">'+M(cashU(c))+'</div>':'')+'</td>'+
+   '<td class="n '+(c.type==="out"?"up":"dn")+'">'+(c.type==="out"?"+":"&minus;")+esc(fcy(c.amt,c.ccy))+(c.ccy!==S.disp?'<div class="mut sm">'+M(cashU(c))+'</div>':'')+'</td>'+
    '<td class="n"><button class="xs d" data-dcash="'+esc(c.id)+'" aria-label="Delete this deposit or withdrawal">Delete</button></td></tr>'}).join("")+'</tbody></table></details>'
   :'<div class="empty">No deposits or withdrawals logged yet.</div>';
  var pv=$("mP").value,pl2=PLATS.concat(S.cash.map(function(c){return c.platform}).filter(function(k,i,a){return PLATS.indexOf(k)<0&&a.indexOf(k)===i}));
@@ -2814,10 +2896,10 @@ function rRisk(){
  var td=today(),tv=usd((by[td]||{v:0}).v,rc),broke=overLim(-(by[td]||{v:0}).v,dlim),mt=monthStaked(td.slice(0,7));
  var dd=drawdown(rs),dr=dayRisk(),dw=dr.m===1?"today's waiting bet loses":"today's waiting bets lose";
  $("riskTiles").innerHTML=tiles([
-  ["Today",ML(tv),lim>0?"limit "+ML(lim):"no daily limit set",cl(tv)],
-  ["Room left today",lim>0?ML(Math.max(0,lim+Math.min(0,tv))):"&mdash;",lim>0?(broke?"limit broken":!dr.m?"remaining":dr.over?"if "+dw+", "+fcy(-dr.last,rc)+" over":fcy(Math.max(0,dr.last),rc)+" if "+dw):"no daily limit set",lim>0?(broke||dr.over?"dn":"up"):""],
+  ["Today",ML(tv),(limCcy()!==S.disp&&tv?M(todayPL().u)+" &middot; ":"")+(lim>0?"limit "+ML(lim):"no daily limit set"),cl(tv)],
+  ["Left of today's limit",lim>0?ML(Math.max(0,lim+Math.min(0,tv))):"&mdash;",lim>0?(broke?"limit broken":dr.left<=0?"limit reached":!dr.m?"remaining":dr.over?"if "+dw+", "+fcy(-dr.last,rc)+" over":fcy(Math.max(0,dr.last),rc)+" if "+dw)+(tighter(dr.left)?" &middot; "+tighter(dr.left):""):"no daily limit set",lim>0?(broke||dr.over||dr.left<=0?"dn":"up"):""],
   ["Staked this month",ML(usd(mt.all,rc)),(cap>0?"cap "+ML(usd(cap,rc)):"no monthly limit set")+(mt.open>0?" &middot; includes "+ML(usd(mt.open,rc))+" waiting for a result":""),overLim(mt.all,cap)?"dn":""],
-  ["Days over a rule",String(bad.length),"of "+Object.keys(by).length+" active days",bad.length?"dn":"up"]]);
+  ["Days over a rule",String(bad.length),"of "+many(Object.keys(by).length,"active day"),bad.length?"dn":"up"]]);
  $("riskAll").classList.toggle("hide",!(F.plat||F.prod||F.tag||F.stat||F.legs||F.per!=="all"));
  $("riskTab").innerHTML=bad.length?'<table class="rk"><thead><tr><th>Day</th><th class="n">P/L</th><th class="n">Bets</th><th class="n">Biggest stake</th><th>Rule</th></tr></thead><tbody>'+
   bad.slice(0,RKN).map(function(d){var e=by[d],w=[];if(overLim(-e.v,dlim))w.push("daily loss");if(overLim(e.mx,slim))w.push("max stake");if(mlg>0&&e.ml>mlg)w.push(e.ml+" legs");
@@ -2828,8 +2910,8 @@ function rRisk(){
  mk("cDD","line",{datasets:[{data:dd.P,borderColor:dn,borderWidth:2,pointRadius:0,pointHitRadius:6,fill:"origin",backgroundColor:dn+"1f",tension:0}]},{time:true,reveal:true,sig:dd.P.length+"|"+dd.mdd+"|"+dd.P[0].x});
 }
 /* one card per dimension: a bar for each group (length = size of its P&L) above the figures */
-function rClv(rs){var c=clvSum(bets(rs));
- $("clvKpi").innerHTML=tiles([["Bets with closing odds",String(c.n),c.n?"of "+bets(rs).length+" bets":"add them when you edit a bet",""],
+function rClv(rs){rs=bets(rs).filter(function(b){return !isCas(b)});var c=clvSum(rs);
+ $("clvKpi").innerHTML=tiles([["Bets with closing odds",String(c.n),c.n?"of "+many(rs.length,"bet"):"add them when you edit a bet",""],
   ["Beat the close",c.n?(c.beat/c.n*100).toFixed(0)+"%":"&mdash;",c.n?c.beat+" better &middot; "+c.worse+" worse"+(c.same?" &middot; "+c.same+" same":""):"",c.n?(c.beat*2>=c.n?"up":"dn"):""],
   ["Average price edge",c.n?(c.avg>=0?"+":"")+c.avg.toFixed(1)+"%":"&mdash;","your odds &divide; closing odds &minus; 1",c.n?cl(c.avg):""],
   ["P/L when you beat it",c.n?M(c.plBeat):"&mdash;",c.n?"vs "+M(c.plNot)+" when you didn't":"",c.n?cl(c.plBeat):""]]);
@@ -2841,7 +2923,7 @@ function bdRender(rs){var cas=rs.some(isCas),mix=cas&&!F.prod;$("bdWrap").innerH
  return '<div><h2 style="margin-top:0">'+d.t+(d.sports||(mix&&!d.cas)?' <span class="mut sm">betting only</span>':'')+'</h2><div class="card">'+(list.length?
   '<table class="bd"><thead><tr><th>'+(d.cas?"Game":"Group")+'</th><th class="n">'+w[0]+'</th><th class="n">'+w[1]+'</th><th class="n">Staked</th><th class="n">Returned</th><th class="n">P/L</th><th class="n">Yield</th>'+(d.cas?'':'<th class="n">Beat close</th>')+'</tr></thead><tbody>'+
   list.map(function(r){return '<tr><td class="b-g"><strong>'+esc(dimLab(key,r.k))+'</strong><div class="bar" aria-hidden="true"><i class="'+(r.net<0?"dn":"up")+'" data-p="'+Math.max(.02,Math.abs(r.net)/mx).toFixed(3)+'" style="transform:scaleX('+Math.max(.02,Math.abs(r.net)/mx).toFixed(3)+')"></i></div></td>'+
-   '<td class="n b-n" data-l="'+w[0]+'">'+r.n.toLocaleString("en-US")+'</td><td class="n b-w" data-l="'+w[1]+'">'+r.win.toFixed(0)+'%</td><td class="n b-s" data-l="Staked">'+M(r.staked)+'</td><td class="n b-r" data-l="Returned">'+M(r.returned)+'</td>'+
+   '<td class="n b-n" data-l="'+w[0]+'">'+r.n.toLocaleString("en-US")+'</td><td class="n b-w" data-l="'+w[1]+'">'+(r.nc?r.win.toFixed(0)+'%':'&mdash;')+'</td><td class="n b-s" data-l="Staked">'+M(r.staked)+'</td><td class="n b-r" data-l="Returned">'+M(r.returned)+'</td>'+
    '<td class="n b-p '+cl(r.net)+'" data-l="P/L">'+M(r.net)+'</td><td class="n b-o '+(r.staked>0?cl(r.roi):"")+'" data-l="Yield">'+(r.staked>0?r.roi.toFixed(1)+"%":"&mdash;")+'</td>'+
    (d.cas?'':'<td class="n b-c" data-l="Beat closing odds">'+(r.clv.n?r.clv.beat+' of '+r.clv.n+' <span class="mut sm">('+(r.clv.avg>=0?"+":"")+r.clv.avg.toFixed(1)+'%)</span>':'<span class="mut">&mdash;</span>')+'</td>')+'</tr>'}).join("")+'</tbody></table>'
   :'<div class="empty">No bets to break down yet.</div>')+'</div></div>'}).join("");
@@ -2850,18 +2932,18 @@ function bdRender(rs){var cas=rs.some(isCas),mix=cas&&!F.prod;$("bdWrap").innerH
   anim(i,[{transform:"scaleX(0)"},{transform:"scaleX("+i.dataset.p+")"}],420,Math.min(n*25,375))})}}
 function rRep(){
  var rs=rows();rClv(rs);if(document.activeElement!==$("ocut"))$("ocut").value=cutsOf().map(f2).join(", ");
- function t(id,by){var g=by==="platform"?nested(rs):group(bets(rs),by);
+ function t(id,by){var g=by==="platform"?nested(rs):group(dimRows(rs,by),by);
   $(id).innerHTML=g.length?'<table><thead><tr><th>Group</th><th class="n">n</th><th class="n">P/L</th><th class="n">Staked</th><th class="n">Yield</th></tr></thead><tbody>'+
    g.map(function(r){return '<tr><td'+(r.lvl?' class="child"':'')+'>'+gname(r,by)+'</td><td class="n">'+r.n+'</td><td class="n '+cl(r.net)+'">'+M(r.net)+'</td><td class="n">'+M(r.staked)+'</td><td class="n '+cl(r.roi)+'">'+r.roi.toFixed(1)+'%</td></tr>'}).join("")+'</tbody></table>':'<div class="empty">No data.</div>'}
- t("rPlat","platform");t("rTag","tag");bdRender(rs);
+ t("rPlat","platform");if(openRows().length)$("rPlat").innerHTML+='<div class="mut sm" style="margin-top:6px">Carried over from before this journal, not in this table: '+Mw(openNet())+'</div>';t("rTag","tag");bdRender(rs);
  var mo={};rs.forEach(function(b){var k=b.date.slice(0,7);mo[k]=(mo[k]||0)+pl(b)});
- var ks=Object.keys(mo).sort(),vs=ks.map(function(k){return +mo[k].toFixed(2)}),up=tok("--up"),dn=tok("--dn");
+ var ks=Object.keys(mo).sort(),vs=ks.map(function(k){return r6(mo[k])}),up=tok("--up"),dn=tok("--dn");
  mk("cMon","bar",{labels:ks,datasets:[{data:vs,borderRadius:3,maxBarThickness:36,backgroundColor:vs.map(function(v){return v<0?dn:up})}]},{reveal:true,sig:ks.join()+"|"+vs.join()});
 }
 function cryS(){return cryCalc(S.tx,S.prices)}
 function dShort(d){var p=String(d).split("-");if(p.length<3)return d;return +p[2]+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+p[1]-1]+" "+p[0].slice(2)}
 function qf(q){return (+q).toFixed(8).replace(/0+$/,"").replace(/\.$/,"")}
-function pxF(v){return v>0&&v<1?"$"+(+v).toPrecision(4):M(v)}
+function pxF(v){return v>0&&v<1?"$"+(+v).toPrecision(4):fcy(v,"USD")}
 function cryTickers(){var o={};S.tx.forEach(function(t){o[t.asset]=1});return Object.keys(o).sort()}
 function placesUsed(){var o={};PLACES.forEach(function(p){o[p]=1});S.tx.forEach(function(t){if(t.where)o[t.where]=1;if(t.to)o[t.to]=1});return Object.keys(o)}
 function hm(iso){var d=new Date(iso);return d.toDateString()===new Date().toDateString()?d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString([],{day:"numeric",month:"short"})}
@@ -2885,7 +2967,7 @@ function fetchPx(force){
 }
 /* look up the real exchange rates these bets need. What depends on them is drawn again when they are in */
 function fxGo(more){if(MODE!=="own"||!USER&&!S.bets.length)return;fxWant(S.bets).concat(more||[]).forEach(function(c){fxLoad(c).then(function(v){if(v)fxCame(c)})})}
-function fxCame(c){if(PB&&PB.R){pbPlan();rPB()}if(!EDIT&&jCcy()===c&&!$("jS").value)ccySync();if(inApp())all()}
+function fxCame(c){if(PB&&PB.R){pbPlan();rPB()}if(!EDIT&&jCcy()===c&&!RTT){ccySync();jPrev();guards()}rtHint();if(inApp())all()}
 function pxStatus(){var el=$("pxSt");if(!el)return;
  var last=Object.keys(S.pxMeta||{}).map(function(k){return S.pxMeta[k].src==="live"?S.pxMeta[k].at:""}).filter(Boolean).sort().pop();
  el.textContent=PXF.busy?"Updating prices…":PXF.err?"Couldn't reach CoinGecko ("+PXF.err+")."+(last?" Showing prices from "+hm(last)+".":""):last?"Live prices from CoinGecko, updated "+hm(last)+".":"Prices not fetched yet.";
@@ -2894,7 +2976,7 @@ function rCry(){
  var c=cryS(),T=cryTot(c),ts=cryTickers();
  $("cryKpi").innerHTML=tiles([["Crypto value",M(T.val),T.unpriced?T.unpriced+" coin"+(T.unpriced===1?"":"s")+" without a price":"at the prices below",""],
   ["Cost of holdings",M(T.cost),"what you paid for what you still hold",""],
-  ["Unrealised P/L",M(T.un),T.cost>0?(T.un/T.cost*100).toFixed(1)+"% on cost":"if you sold now",cl(T.un)],
+  ["Unrealised P/L",M(T.un),T.cp>0?(T.un/T.cp*100).toFixed(1)+"% on cost"+(T.unpriced?" &middot; coins with a price":""):"if you sold now",cl(T.un)],
   ["Realised P/L",M(T.real),"from sells and fees",cl(T.real)]]);
  rPlan();rCryLim(c);
  $("pxGrid").innerHTML=ts.length?ts.map(function(a){var m=S.pxMeta[a]||{},co=S.coins[a]||{},nm=co.name&&co.name.toUpperCase()!==a?co.name:"",
@@ -2920,7 +3002,7 @@ function rCry(){
  xSide();rAvg();
  fetchPx(false);
 }
-function fmtC(v,c){return c==="USD"?"$"+(+v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}):(+v).toLocaleString(undefined,{maximumFractionDigits:0})+" "+c}
+function fmtC(v,c){return c==="USD"?"$"+(+v).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}):(+v).toLocaleString(undefined,{maximumFractionDigits:c==="USDT"?2:0})+" "+c}
 function rPlan(){var now=today().slice(0,7),P=planMonths(S.plan,now),pc=P.ccy,cm=P.months[P.months.length-1]||{got:0,st:"due"},
   mName=MON[+now.slice(5,7)-1],pct=P.target>0?Math.round(cm.got/P.target*100):0,bar=$("planBar");
  $("planH").textContent=P.target>0?fmtC(P.target,pc).replace(/\.00$/,"")+"-a-month plan":"Monthly plan";
@@ -2941,25 +3023,31 @@ function rPlan(){var now=today().slice(0,7),P=planMonths(S.plan,now),pc=P.ccy,cm
  $("tuA").placeholder=$("tuC").value===pc&&cm.st!=="done"&&P.target>0?String(+Math.max(0,P.target-cm.got).toFixed(2)):"";
  var tl=S.plan.tops.slice().sort(function(a,b){return b.date.localeCompare(a.date)}),gn=(S.goal&&S.goal.name)||"the fund";
  $("tuList").innerHTML=tl.length?'<table><thead><tr><th>Date</th><th class="n">Amount</th><th>Note</th><th></th></tr></thead><tbody>'+tl.map(function(t){var o=isOut(t);
-  return '<tr><td style="white-space:nowrap">'+esc(dShort(t.date))+'<div class="sm '+(o?"dn":"up")+'">'+(o?(t.dest==="fund"?"out to "+esc(gn):"out, other"):"in")+'</div></td><td class="n">'+(o?"&minus;":"+")+esc(fmtC(t.amt,t.ccy))+(t.ccy!=="USD"?'<div class="mut sm">'+M(topUsd(t))+'</div>':'')+'</td><td class="sm">'+esc(t.note||"")+'</td>'+
+  return '<tr><td style="white-space:nowrap">'+esc(dShort(t.date))+'<div class="sm '+(o?"dn":"up")+'">'+(o?(t.dest==="fund"?"out to "+esc(gn):"out, other"):"in")+'</div></td><td class="n">'+(o?"&minus;":"+")+esc(fmtC(t.amt,t.ccy))+(t.ccy!=="USD"&&t.ccy!==S.disp?'<div class="mut sm">'+M(topUsd(t))+'</div>':'')+'</td><td class="sm">'+esc(t.note||"")+'</td>'+
   '<td class="n"><button class="xs d" data-dtu="'+esc(t.id)+'" aria-label="Delete this entry">Delete</button></td></tr>'}).join("")+'</tbody></table>':'<div class="empty">Nothing logged yet.</div>';
  rFlow();tuType()}
-function rFlow(){var T=cryTot(cryS()),f=cryFlow(S.plan.tops,T.val),gn=(S.goal&&S.goal.name)||"the fund";
- $("flowKpi").innerHTML=tiles([["Money in",M(f.inn),f.nIn+" top-up"+(f.nIn===1?"":"s"),""],
-  ["Money out",M(f.out),f.nOut?"to "+esc(gn)+" "+M(f.toFund)+" &middot; other "+M(f.other):"no withdrawals yet",""],
-  ["Still in crypto",M(f.net),"money in minus money out",""],
-  ["Crypto overall",f.nIn?M(f.overall):"&mdash;",f.nIn?"value now + money out &minus; money in":"log your top-ups to see this",f.nIn?cl(f.overall):""]]);
- $("flowNote").textContent=f.nIn?(f.toFund>0?M(f.toFund)+" taken out into "+gn+" counts towards it on the Dashboard. ":"")+"Crypto overall is the honest score: what your crypto is worth now plus what you've taken out, against the money you actually put in.":
-  "Log each deposit to Binance as money in, and each withdrawal as money out. Money out to the fund counts towards your goal."}
+/* Every dollar logged as money in is in a coin, in cash, or taken out again, so the overall result is what the coins gained or lost, sold or not.
+   When buys and withdrawals used more than was logged as money in, an entry is missing, and the note says so */
+function rFlow(){var c=cryS(),T=cryTot(c),f=cryFlow(S.plan.tops,T.val),csh=cryCash(f,T),tot=T.un+T.real,gn=(S.goal&&S.goal.name)||"the fund",any=c.length>0;
+ $("flowKpi").innerHTML=tiles([["Money in",M(f.fi),f.nIn+" top-up"+(f.nIn===1?"":"s"),""],
+  ["Money out",M(f.fo),f.nOut?"to "+esc(gn)+" "+M(f.ff)+" &middot; other "+M(f.fo-f.ff):"no withdrawals yet",""],
+  f.fi-f.fo<-.005?["Taken out above what you put in",M(f.fo-f.fi),"money out minus money in",""]:["Your own money still in",M(f.fi-f.fo),"money in minus money out",""],
+  ["Crypto overall",any?M(tot):"&mdash;",any?"unrealised + realised P/L":"log your buys to see this",any?cl(tot):""]]);
+ $("flowNote").textContent=(!f.nIn?"Log each deposit to Binance as money in, and each withdrawal as money out. Money out to the fund counts towards your goal. ":
+   cryShort(f,csh)?"Your log does not add up yet: your buys and withdrawals used "+M(-csh)+" more than the top-ups and sales logged here. Log the missing top-up. If you paid for a coin with USDT you had bought, or sold a coin to take money out, log that sell too. ":
+   csh>=.01?"Going by your log, "+M(csh)+" is in cash, not in a coin. It counts towards "+gn+" on the Dashboard. If you bought a coin with it, add the buy below. If you spent it or sent it to a betting site, log it as Out: spent / other. ":"")+
+  (f.ff>0?M(f.ff)+" taken out into "+gn+" counts towards it on the Dashboard. ":"")+(T.unpriced?"A coin without a price counts at what you paid. ":"")+
+  (S.disp==="RWF"&&Math.abs(f.fi-f.fo-f.net)>.5?"Money in and out count the francs you paid; coins and cash use today's rate. ":"")+
+  (any?"Crypto overall is what your coins gained or lost, sold or not, fees included.":"")}
 function tuType(){var v=$("tuT").value,gn=(S.goal&&S.goal.name)||"the fund";$("tuT").options[1].text="Out: to "+gn;
  $("tuAdd").textContent=v==="in"?"Log top-up":"Log withdrawal";$("tuN").placeholder=v==="in"?"e.g. MoMo to Binance":v==="fund"?"e.g. Binance to savings account":"e.g. rent";
  if(v!=="in")$("tuA").placeholder=""}
 function rCryLim(c){var L=cryLimState(c,S.cryLim),h="";
- function bar(level,txt,pc,sub,lab){return '<div class="lim'+(level==="warn"?" warn2":level==="bad"?" bad":"")+'"><div class="lim-h"><span>'+txt+'</span><strong>'+(level==="off"?"":Math.round(pc*100)+"%")+'</strong></div>'+
-  (level==="off"?"":'<div class="lim-t" role="progressbar" aria-label="'+lab+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.min(100,Math.round(pc*100))+'"><i style="transform:scaleX('+Math.min(1,pc).toFixed(3)+')"></i></div>')+'<div class="mut sm">'+sub+'</div></div>'}
+ function bar(level,txt,pc,sub,lab){return '<div class="lim'+(level==="warn"?" warn2":level==="bad"?" bad":"")+'"><div class="lim-h"><span>'+txt+'</span><strong>'+(level==="off"?"":pcOf(pc)+"%")+'</strong></div>'+
+  (level==="off"?"":'<div class="lim-t" role="progressbar" aria-label="'+lab+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.min(100,pcOf(pc))+'"><i style="transform:scaleX('+Math.min(1,pc).toFixed(3)+')"></i></div>')+'<div class="mut sm">'+sub+'</div></div>'}
  var st=S.cryLim.stable?"":" (stablecoins not counted)";
- h+=bar(L.valLevel,L.valLevel==="off"?"Crypto held: <b>"+M(L.val)+"</b>"+st:(L.valLevel==="bad"?"<b>Over your crypto limit.</b> ":"")+"Crypto held: "+M(L.val)+" of "+M(L.maxVal),L.pVal,
-  L.valLevel==="off"?"No limit set yet.":L.valLevel==="bad"?"That's "+M(L.val-L.maxVal)+" over the most you said you'd hold"+st+".":M(L.maxVal-L.val)+" of room left"+st+".","Crypto held against your limit");
+ h+=bar(L.valLevel,L.valLevel==="off"?"Crypto held: <b>"+M(L.val)+"</b>"+st:(L.valLevel==="bad"?"<b>"+(L.val-L.maxVal<.005?"At":"Over")+" your crypto limit.</b> ":"")+"Crypto held: "+M(L.val)+" of "+M(L.maxVal),L.pVal,
+  L.valLevel==="off"?"No limit set yet.":L.val-L.maxVal>=.005?"That's "+M(L.val-L.maxVal)+" over the most you said you'd hold"+st+".":M(L.maxVal-L.val)+" of room left"+st+".","Crypto held against your limit");
  h+=bar(L.shareLevel,!L.top?"Largest coin: none yet":L.shareLevel==="bad"?"<b>Too much in "+esc(L.top)+".</b> "+L.share.toFixed(1)+"% of your crypto":"Largest coin: "+esc(L.top)+", "+L.share.toFixed(1)+"% of your crypto",L.pShare,
   L.shareLevel==="off"?(L.top?"No limit set yet.":""):"Your limit is "+L.maxShare+"% in any one coin"+st+".","Largest coin's share against your limit");
  $("cryBars").innerHTML=h;
@@ -2971,30 +3059,35 @@ function rAvg(){var ts=cryTickers().filter(function(t){return avgSeries(S.tx,t).
  var sr=avgSeries(S.tx,cv),px=+S.prices[cv]||0,pts=sr.map(function(p){return {x:new Date(p.date+"T12:00").getTime(),y:p.avg}}),now=Date.now(),
   ac=tok("--ac"),t3=tok("--t3"),last=sr[sr.length-1],first=sr[0];
  var hi=Math.max.apply(null,sr.map(function(p){return p.avg}).concat(px>0?[px]:[]));
- var yf=function(v){return hi<1?"$"+(+v).toPrecision(3):M(v)};
+ var yf=function(v){return hi<1?"$"+(+v).toPrecision(3):fcy(v,"USD")};
  if(pts.length)pts.push({x:Math.max(now,pts[pts.length-1].x),y:last.avg});
  var ds=[{label:"Average buy price",data:pts,stepped:true,borderColor:ac,backgroundColor:"rgba(0,0,0,0)",borderWidth:2,pointRadius:pts.map(function(_,i){return i<pts.length-1?2.5:0}),pointBackgroundColor:ac}];
  if(px>0)ds.push({label:"Price now",data:[{x:pts[0].x,y:px},{x:pts[pts.length-1].x,y:px}],borderColor:t3,borderDash:[5,4],borderWidth:1.5,pointRadius:0,backgroundColor:"rgba(0,0,0,0)"});
  mk("cAvg","line",{datasets:ds},{time:true,yf:yf});
- var d=px>0&&last?(px/last.avg-1)*100:null;
- $("abNote").textContent=cv+": average "+pxF(last.avg)+" over "+qf(last.qty)+" held (first buy at "+pxF(first.avg)+")."+(d===null?"":" Price now "+pxF(px)+", "+(d>=0?"+":"")+d.toFixed(1)+"% against your average.")}
-function rwf(u){return fcy(Math.round(u*rateOf("RWF")),"RWF")}
-function sgn(u){return (u>0?"+":"")+M(u)}
+ var hq=(cryS().filter(function(x){return x.a===cv})[0]||{}).qty||0,d=px>0&&last?(px/last.avg-1)*100:null;
+ if(!(hq>1e-12)){$("abNote").textContent="You hold no "+cv+" now. Your last average buy price was "+pxF(last.avg)+", fees included.";return}
+ $("abNote").textContent=cv+": average "+pxF(last.avg)+" over "+qf(last.qty)+" held, fees included (first buy at "+pxF(first.px)+")."+(d===null?"":" Price now "+pxF(px)+", "+(d>=0?"+":"")+d.toFixed(1)+"% against your average.")}
+/* the same amount in the other currency: francs, or dollars when the page is in francs */
+function rwf(u){var d=S.disp==="RWF",v=d?r2(u):Math.round(u*rateOf("RWF"));return (v<0?"-":"")+fcy(Math.abs(v),d?"USD":"RWF")}
+function sgn(u){return (z0(u)>0?"+":"")+M(u)}
 function rFund(){var now=today(),F5=fundState(now),g=S.goal,mName=MON[+now.slice(5,7)-1],pc=F5.p*100;
  $("fundTxt").innerHTML="<b>"+esc(g.name||"Goal")+":</b> "+M(F5.total)+" of "+M(F5.goal);
- $("fundPct").textContent=pc<10?pc.toFixed(1)+"%":Math.round(pc)+"%";
+ $("fundPct").textContent=pc<10?pc.toFixed(1)+"%":(F5.left>0?Math.min(99,Math.round(pc)):Math.round(pc))+"%";
  var fp=Math.min(1,F5.p);$("fundFill").style.transform="scaleX("+(F5.p>0?Math.max(.006,fp):0).toFixed(4)+")";$("fundTrack").setAttribute("aria-valuenow",Math.min(100,Math.round(pc)));
  var sub=!(F5.goal>0)?"Set a target amount under Goal settings.":F5.left>0?M(F5.left)+" to go ("+rwf(F5.left)+").":"Goal reached.";
  if(F5.left>0&&F5.need!==null)sub+=" To reach it by "+MON[+g.date.slice(5,7)-1]+" "+g.date.slice(0,4)+": about "+M(F5.need)+" a month.";
- else if(F5.left>0&&F5.monthsLeft!==null&&F5.monthsLeft<=0)sub+=" Your target date has passed; set a new one under Goal settings.";
- if(F5.left>0&&F5.monthsToGoal!==null){var y=F5.monthsToGoal/12;sub+=" At your average top-up of "+M(F5.pace)+" a month, with no price growth: "+(y<2?F5.monthsToGoal+" months":"about "+Math.round(y)+" years")+"."}
- if(F5.unpriced)sub+=" "+F5.unpriced+" coin"+(F5.unpriced===1?" has":"s have")+" no price yet.";
+ else if(F5.left>0&&F5.monthsLeft!==null&&F5.monthsLeft<0)sub+=" Your target date has passed; set a new one under Goal settings.";
+ if(F5.left>0&&F5.monthsToGoal!==null){var y=F5.monthsToGoal/12;sub+=" At your average top-up of "+M(F5.pace)+" a month, with no price growth: "+(y<2?many(F5.monthsToGoal,"month"):"about "+Math.round(y)+" years")+"."}
+ if(F5.unpriced)sub+=" "+F5.unpriced+" coin"+(F5.unpriced===1?" has no price yet, so it counts":"s have no price yet, so they count")+" at what you paid.";
+ if(F5.short)sub+=" Your crypto log is "+M(-F5.cash)+" short, so this total may be too high. See the note on the Crypto page.";
+ else if(F5.cash>=5&&F5.extra>0&&Math.abs(F5.extra/F5.cash-1)<.25)sub+=" The "+M(F5.cash)+" in cash comes from your crypto log. Make sure your other savings are not the same money.";
  $("fundSub").textContent=sub;
  function t(k,u,n,c,extra){return '<div class="tile"><div class="k">'+k+'</div><div class="v '+(c||"")+'">'+u+'</div><div class="v2">'+n+'</div>'+(extra?'<div class="n">'+extra+'</div>':'')+'</div>'}
- $("fundTiles").innerHTML=t("Crypto value",M(F5.crypto),rwf(F5.crypto),"",[F5.moved>0?"plus "+M(F5.moved)+" taken out to the fund":"",F5.extra>0?"plus "+M(F5.extra)+" other savings":""].filter(Boolean).join(" &middot; ")||"at live prices")+
-  t("Betting, "+mName,sgn(F5.sports.v),(F5.sports.v>0?"+":"")+rwf(F5.sports.v),cl(F5.sports.v),F5.sports.n+" settled")+
-  t("Casino, "+mName,sgn(F5.casino.v),(F5.casino.v>0?"+":"")+rwf(F5.casino.v),cl(F5.casino.v),F5.casino.n+" settled")+
-  t("Betting + casino, "+mName,sgn(F5.month),(F5.month>0?"+":"")+rwf(F5.month),cl(F5.month),F5.month<0&&F5.goal>0?"= "+(-F5.month/F5.goal*100).toFixed(2)+"% of the goal":"not added to the goal");
+ function two(f,d){var u=z0(S.disp==="RWF"?d:f);return (u>0?"+":"")+rwf(u)}
+ $("fundTiles").innerHTML=t("Crypto value",M(F5.crypto),rwf(F5.crypto),"",[F5.cash>=.005?"plus "+M(F5.cash)+" in cash, by your log":"",F5.noPx>=.005?"plus "+M(F5.noPx)+" in coins without a price, at what you paid":"",F5.moved>0?"plus "+M(F5.moved)+" taken out to the fund":"",F5.extra>0?"plus "+M(F5.extra)+" other savings":""].filter(Boolean).join(" &middot; ")||(cryS().every(function(r){return !(r.px>0)||r.a==="USDT"||(S.pxMeta[r.a]||{}).src==="live"})?"at live prices":"at the prices on the Crypto page"))+
+  t("Betting, "+mName,sgn(F5.sports.v),two(F5.sports.f,F5.sports.d),cl(F5.sports.v),F5.sports.n+" settled")+
+  t("Casino, "+mName,sgn(F5.casino.v),two(F5.casino.f,F5.casino.d),cl(F5.casino.v),F5.casino.n+" settled")+
+  t("Betting + casino, "+mName,sgn(F5.month),two(F5.sports.f+F5.casino.f,F5.sports.d+F5.casino.d),cl(F5.month),F5.month<0&&F5.goal>0?(-F5.month/F5.goal<5e-5?"less than 0.01%":"= "+(-F5.month/F5.goal*100).toFixed(2)+"%")+" of the goal":"not added to the goal");
  if(document.activeElement&&document.activeElement.closest&&!document.activeElement.closest("#fundSet")){
   $("gN").value=g.name||"";$("gA").value=g.amt||"";$("gC").value=g.ccy||"USD";$("gD").value=g.date||"";$("gX").value=g.extra||"";$("gXc").value=g.extraCcy||"USD"}}
 function xSide(){var mv=$("xS").value==="MOVE";$("xPw").classList.toggle("hide",mv);$("xTw").classList.toggle("hide",!mv);
@@ -3049,11 +3142,13 @@ function mk(id,type,data,opts){
  opts=opts||{};
  /* draw-in: only the first time this chart shows, or when its data really changed */
  box.querySelectorAll(".cv").forEach(function(x){x.remove()});
+ var fr=!opts.yf&&S.disp==="RWF"?S.fx||1471:1;if(fr!==1)data.datasets.forEach(function(d){d.data=d.data.map(function(v){return typeof v==="object"?{x:v.x,y:Math.round(v.y*fr)}:Math.round(v*fr)})});
+ var flat0=fr!==1&&data.datasets.every(function(d){return d.data.every(function(v){return !(typeof v==="object"?v.y:v)})});
  var ds0=data.datasets[0],fillC=ds0.backgroundColor,reveal=!!opts.reveal&&!still()&&CHSIG[id]!==opts.sig&&!!box.animate;
  if(opts.reveal)CHSIG[id]=opts.sig;
  if(reveal&&type==="line")ds0.backgroundColor="rgba(0,0,0,0)";
  var sx={grid:{display:false},ticks:{color:g,font:{size:10},maxTicksLimit:8}};
- var yf=opts.yf||M,tip={callbacks:{label:function(c){return (c.dataset.label?c.dataset.label+": ":"")+yf(c.parsed.y)}}};
+ var yf=opts.yf||(fr===1?M:function(v){return M(v/fr)}),tip={callbacks:{label:function(c){return (c.dataset.label?c.dataset.label+": ":"")+yf(c.parsed.y)}}};
  if(opts.time){var xs=(data.datasets[0].data||[]).map(function(p){return p.x}),span=xs.length?Math.max.apply(null,xs)-Math.min.apply(null,xs):0,yr=span>330*864e5;
   sx.type="linear";sx.ticks.stepSize=Math.max(1,Math.ceil(span/864e5/7))*864e5;
   sx.ticks.callback=function(v){return new Date(v).toLocaleDateString(undefined,yr?{month:"short",year:"2-digit"}:{day:"numeric",month:"short"})};
@@ -3062,7 +3157,7 @@ function mk(id,type,data,opts){
  CH[id]=new Chart(el,{type:type,data:data,options:{responsive:true,maintainAspectRatio:false,animation:{duration:0},
   interaction:{mode:"index",intersect:false},
   plugins:{legend:{display:false},tooltip:tip},
-  scales:{x:sx,y:{grid:{color:grid},border:{display:false},ticks:{color:g,font:{size:10},callback:function(v){return yf(v).replace(/\.00$/,"")}}}}}});
+  scales:{x:sx,y:{suggestedMin:flat0?-1000:undefined,suggestedMax:flat0?1000:undefined,grid:{color:grid},border:{display:false},ticks:{color:g,font:{size:10},precision:fr===1?undefined:0,callback:function(v){return yf(v).replace(/\.00$/,"")}}}}}});
  if(reveal){var ch=CH[id],cv=document.createElement("i");cv.className="cv";box.appendChild(cv);
   var a=cv.animate([{transform:"scaleX(1)"},{transform:"scaleX(0)"}],{duration:700,easing:EASE,fill:"forwards"});
   /* uncover when the wipe ends, or after 900ms whatever happens: the chart must never stay hidden behind the cover */
@@ -3122,9 +3217,9 @@ function xBar(){var e=MODE==="own"?extras():null,el=$("xtra"),op=el.dataset.open
  arm(el.querySelector('[data-xt="drop"]'),function(){ls(XK,null);xBar();toast("Left out.")});
  el.querySelector('[data-xt="see"]').onclick=function(){el.dataset.open=op?"":"1";xBar()};
  el.querySelector('[data-xt="add"]').onclick=function(){var n=useExtras();all();toast("Added "+n+" entr"+(n===1?"y":"ies")+" to your journal.")}}
-function all(){opts();fxGo();var t=cur();
+function all(){if(S.rates&&S.rates.RWF>0)S.fx=S.rates.RWF;opts();fxGo();var t=cur();
  $("fbar").classList.toggle("hide",t==="cry"||t==="dat");
- var fn=rows().length,ft=S.bets.filter(function(b){return settled(b)&&(!F.prod||prodOf(b)===F.prod)}).length;$("fCount").textContent=(fn===ft?"":fn.toLocaleString("en-US")+" of ")+many(ft,F.prod==="Casino"?"round":"bet");
+ var fn=rows().length,ft=S.bets.filter(function(b){return settled(b)&&(!F.prod||prodOf(b)===F.prod)}).length;$("fCount").textContent=(fn===ft?"":fn.toLocaleString("en-US")+" of ")+(S.bets.some(function(b){return settled(b)&&(!F.prod||prodOf(b)===F.prod)&&(roll(b)||isCas(b)&&F.prod!=="Casino")})?ft===1?"1 entry":ft.toLocaleString("en-US")+" entries":many(ft,F.prod==="Casino"?"round":"bet"));
  if(t==="dash")rKPI();if(t==="jrnl")rJ();if(t==="cal")rCal();if(t==="eval")rEval();
  if(t==="risk")rRisk();if(t==="rep")rRep();if(t==="cry")rCry();if(t==="dat"){rDat();rChk()}
  $("ttl").textContent=S.title;modeBar();syncMore();guards();moveInd();rDay();
@@ -3315,16 +3410,23 @@ function jCcy(){return $("jC").value==="__other"?$("jCc").value.trim().toUpperCa
 function jRate(){var c=jCcy();if(c==="USD")return 1;var r=parseFloat($("jRt").value);return r>0?r:(S.rates&&S.rates[c]>0||c==="RWF"?rateOf(c):0)}
 function jOpt(){return {free:$("jF").checked,boost:parseFloat($("jBo").value)||0,legs:parseInt($("jL").value,10)||null,legsVoid:parseInt($("jLv").value,10)||0,adjOdds:parseFloat($("jAo").value)||0}}
 /* show the right rate box for the chosen currency, pre-filled from Settings (you can type over it) */
-function ccySync(){var c=jCcy(),o=$("jC").value==="__other";$("jCc").classList.toggle("hide",!o);
+var RTT=false;      /* true once you typed a rate yourself */
+function ccySync(){var c=jCcy(),o=$("jC").value==="__other";RTT=false;$("jCc").classList.toggle("hide",!o);
  $("jRtW").classList.toggle("hide",c==="USD");$("jRtL").textContent=(c||"Currency")+" per 1 USD";
  $("jRt").value=c&&c!=="USD"&&(S.rates&&S.rates[c]>0||c==="RWF")?formRate(c):""}
-function jPrev(){var s=parseFloat($("jS").value)||0,o=parseFloat($("jO").value)||0,r=$("jR").value,y=$("jY").value,ov=y===""?null:parseFloat(y);
+/* a rate far from the real one of that day makes the bet look bigger or smaller in dollars than it was */
+function rtHint(){var c=jCcy(),v=parseFloat($("jRt").value),b=EDIT?byId(S.bets)[EDIT]:null,d=b&&(b.imported||b.run)?readOn(b):$("jD").value||today(),m=!c||c==="USD"||c==="USDT"||c==="RWF"||$("jRt").disabled?0:fxDay(c,d),on=rtOff(c,v,m,d);
+ $("jRtH").classList.toggle("hide",!on);$("jRtH").innerHTML=on?'The real rate was about '+fnum(m)+'. <button class="xs" type="button" data-rt="'+m+'">Use it</button>':""}
+$("jRtH").addEventListener("click",function(e){var v=e.target.dataset.rt;if(!v)return;$("jRt").value=v;RTT=true;jPrev();guards()});
+$("jRt").addEventListener("input",function(){RTT=true});$("jD").addEventListener("change",function(){rtHint()});
+function jPrev(){rtHint();$("jYL").textContent=$("jF").checked?"Payout (winnings only)":"Payout (stake included)";var s=parseFloat($("jS").value)||0,o=parseFloat($("jO").value)||0,r=$("jR").value,y=$("jY").value,ov=y===""?null:parseFloat(y);
  var op=jOpt(),c=jCcy()||"",rt=jRate(),eff=op.free?0:s;
  function base(v){return c==="USD"||!(rt>0)?"":" <span class='mut'>(≈ "+(v<0?"-":"")+"$"+Math.abs(v/rt).toFixed(2)+" at "+(+rt).toLocaleString(undefined,{maximumFractionDigits:4})+")</span>"}
  function amt(v){return c?fcy(v,c):v.toLocaleString()}
  var extra=(op.free?" Free bet: your stake isn't at risk and isn't returned.":"")+(op.boost?" Includes a "+op.boost+"% boost on the winnings.":"");
  if(!s){$("jPrev").textContent="Enter a stake to see the result.";return null}
  if(r==="PENDING"){var pot=autoPay(s,o,op);$("jPrev").innerHTML="Pending: <strong>"+amt(s)+"</strong> "+(op.free?"free bet":"at stake")+(pot!=null?", returns <strong>"+amt(pot)+"</strong> if it wins":"")+". It stays out of your results until you settle it."+extra;return 0}
+ if(r==="LOST"&&ov>0){$("jPrev").textContent="Lost means nothing came back. If "+amt(ov)+" did come back, choose Cashed out. If not, empty Payout.";return null}
  if(r==="LOST"){$("jPrev").innerHTML=op.free?"Free bet lost. P/L <strong>0</strong>.":"Returns nothing. P/L <strong class='dn'>-"+amt(s)+"</strong>"+base(-s)+".";return 0}
  if(r==="VOID"){$("jPrev").innerHTML=(op.free?"Free bet returned.":"Stake returned.")+" P/L <strong>0</strong>.";return op.free?0:s}
  if(r==="CASHOUT"&&ov==null){$("jPrev").textContent="Enter the cash-out amount in Payout.";return null}
@@ -3332,8 +3434,8 @@ function jPrev(){var s=parseFloat($("jS").value)||0,o=parseFloat($("jO").value)|
  if(g==null){g=autoPay(s,o,op);if(g!=null&&WAS&&!WAS.typed&&r==="WON"&&WAS.f.outcome===r&&Math.abs(g-WAS.due)<1e-6)g=WAS.f.payout;      /* nothing that changes it was changed */
   if(g==null){$("jPrev").textContent=op.legsVoid>0?"Some legs were voided: open More options and enter the odds after the voided legs, or type the payout.":"Enter the odds, or the payout.";return null}}
  var p=g-eff;
- $("jPrev").innerHTML=(r==="CASHOUT"?"Cashed out ":"Payout ")+"<strong>"+amt(g)+"</strong> &rarr; P/L <strong class='"+(p<0?"dn":"up")+"'>"+(p>=0?"+":"-")+amt(Math.abs(p))+"</strong>"+base(p)+"."+extra;return g}
-["jS","jO","jR","jY","jP","jC","jCc","jRt","jF","jBo","jLv","jAo","jL"].forEach(function(i){$(i).addEventListener("input",jPrev);$(i).addEventListener("change",jPrev)});
+ $("jPrev").innerHTML=(r==="CASHOUT"?"Cashed out ":"Payout ")+"<strong>"+amt(g)+"</strong> &rarr; P/L <strong class='"+(p<0?"dn":"up")+"'>"+(p>=0?"+":"-")+amt(Math.abs(p))+"</strong>"+base(p)+"."+(r==="WON"&&!op.free&&!(op.legsVoid>0)&&ov!=null&&g<=s&&$("jE").value!=="Monthly roll-up"?" A win pays back more than the stake: enter everything that came back, stake included.":"")+extra;return g}
+["jS","jO","jR","jY","jP","jC","jCc","jRt","jF","jE","jBo","jLv","jAo","jL"].forEach(function(i){$(i).addEventListener("input",jPrev);$(i).addEventListener("change",jPrev)});
 function dayWarn(d,rc){var one=d.more===1,end=" over your daily loss limit of "+fcy(d.lim,rc)+".";
  if(d.lost&&d.now)return "With this loss, today is "+fcy(d.now,rc)+end;
  return (d.lost?"With this loss, and if "+(one?"today's waiting bet loses":"today's waiting bets lose")+" too":"If this bet"+(d.more?" and today's other waiting bet"+(one?"":"s")+" lose":" loses"))+", today ends "+fcy(d.over,rc)+end}
@@ -3357,6 +3459,28 @@ function guards(){
 ["jS","jRt","jC","jCc","jF","jL","jLi","jD","jE","jPr","jR"].forEach(function(i){$(i).addEventListener("input",guards);$(i).addEventListener("change",guards)});
 ["jPr","jD","jS"].forEach(function(i){$(i).addEventListener("change",function(){LOCKOK=false})});
 var LOCKOK=false;
+/* odds: a comma is a decimal point. Amounts in francs or naira: 5.000 means five thousand */
+function odTxt(v){v=v.replace(/\s/g,"").replace(/,/g,".").replace(/\.{2,}/g,".");return /^\d{1,3}(\.\d{3})+\.\d{1,2}$/.test(v)?v.replace(/\.(?=.*\.)/g,""):v}
+/* the number in an odds box, or NaN when it can't be read as one */
+function odVal(i){var v=$(i).value.trim();return /^(\d+\.?\d*|\.\d+)$/.test(v)?+v:NaN}
+document.addEventListener("input",function(e){var t=e.target,p,v;if(t.dataset&&t.dataset.raw!==undefined)delete t.dataset.raw;if(!t.dataset||t.dataset.dec===undefined||(v=odTxt(t.value))===t.value){if(t.dataset&&t.dataset.comma&&t.value.indexOf(".")<0)delete t.dataset.comma;return}
+ if(t.value.indexOf(",")>=0)t.dataset.comma="1";
+ p=Math.max(0,t.selectionStart-(t.value.length-v.length));t.value=v;t.setSelectionRange(p,p)},true);
+var DOT=/^\d{1,3}\.\d{3}$/,DOTC={jS:"jC",jY:"jC",roS:"roC",mA:"mC",tuA:"tuC",plA:"plC",gA:"gC",gX:"gXc",rD:"rC",rN:"rC",rS:"rC",rM:"rC",rSW:"rC",rSM:"rC",rCW:"rC",rCM:"rC"},DOTS={jC:["jS","jY"],jCc:["jS","jY"],mC:["mA"],roC:["roS"],tuC:["tuA"]};
+function dotCcy(t){var i=t.id;return DOTC[i]?DOTC[i]==="jC"?jCcy():$(DOTC[i]).value:i.slice(0,3)==="pc-"?(byId(S.bets)[i.slice(3)]||{}).ccy:i.slice(0,4)==="roA-"?(roFind(i.slice(4))||{}).ccy:""}
+function dotFix(t,raw){var c=dotCcy(t),v=c==="RWF"||c==="NGN"?raw.replace(".",""):raw;if(t.value!==v)t.value=v;t.dataset.raw=raw}
+document.addEventListener("change",function(e){var t=e.target,c,v;
+ /* 1,85 is a comma for a point, and so is 0,125. Only a casino win typed as 1,250 is twelve hundred and fifty */
+ if(t.dataset&&t.dataset.dec!==undefined&&t.dataset.comma){delete t.dataset.comma;if(t.id==="jO"&&$("jPr").value==="Casino"&&/^[1-9]/.test(t.value)&&DOT.test(t.value)){t.value=t.value.replace(".","");jPrev();guards()}}
+ /* another currency after the amount: what you typed is read again */
+ (DOTS[t.id]||[]).forEach(function(i){var b=$(i),raw=b.dataset.raw;if(raw&&(b.value===raw||b.value===raw.replace(".","")))dotFix(b,raw)});
+ if(t.type!=="number"||!DOT.test(t.value))return;
+ /* rates: 1.471 is 1471 */
+ c=t.id==="jRt"?jCcy():t.id==="sFx"?"RWF":t.id==="rcRate"?$("rcCode").value.trim().toUpperCase():t.dataset.rate||"";
+ if(c){v=+t.value.replace(".","");if((c==="RWF"||c==="NGN")&&v>=1000&&v<=10000)t.value=v;return}
+ if(DOTC[t.id]||/^(pc-|roA-)/.test(t.id))dotFix(t,t.value)},true);
+/* a franc or naira rate outside this can only be a slip */
+function badRate(c,v){return (c==="RWF"||c==="NGN")&&!(v>=100&&v<=10000)?"Enter how many "+(c==="RWF"?"francs":"naira")+" one dollar costs, for example "+(c==="RWF"?"1471":"1395")+".":""}
 $("jC").addEventListener("change",function(){ccySync();if($("jC").value==="__other")$("jCc").focus();jPrev()});
 $("jCc").addEventListener("input",function(){var c=jCcy();$("jRtL").textContent=(c||"Currency")+" per 1 USD";if(S.rates&&S.rates[c]>0)$("jRt").value=S.rates[c];jPrev()});
 $("jLv").addEventListener("input",function(){$("jAoW").classList.toggle("hide",!(parseInt($("jLv").value,10)>0))});
@@ -3375,7 +3499,8 @@ $("jL").addEventListener("input",function(){var l=parseInt($("jL").value,10),t=$
 var LOCKED=["jP","jPc","jS","jC","jCc","jRt","jO","jR","jY","jF","jBo","jLv","jAo"];
 /* the form for the next bet. Where you bet (platform and product), the currency and whose pick stay; nothing else of the last bet does */
 var STAY=["jP","jPr","jC","jPk"],KEEP=null,WAS=null;      /* while editing: what those four were before, and the bet as the form opened with it */
-function cleanForm(){["jS","jO","jY","jN","jM","jB","jTm","jT","jX","jBo","jLv","jAo","jEv","jSe","jMt","jSp","jLg","jCl"].forEach(function(i){$(i).value=""});
+function unraw(){["jS","jY"].forEach(function(i){delete $(i).dataset.raw})}      /* what you typed for the last bet */
+function cleanForm(){unraw();["jS","jO","jY","jN","jM","jB","jTm","jT","jX","jBo","jLv","jAo","jEv","jSe","jMt","jSp","jLg","jCl"].forEach(function(i){$(i).value=""});
  $("jE").value="Single";$("jL").value=1;$("jR").value="PENDING";$("jD").value=today();
  $("jF").checked=false;$("jLi").checked=false;$("jAoW").classList.add("hide");$("jWarn").classList.add("hide")}
 function resetForm(){if(SH&&SH.kind==="edit")shutSheet(true);EDIT=null;WAS=null;$("jTitle").textContent="Add a bet";$("jAdd").textContent="Add bet";$("jCancel").classList.add("hide");$("jDel").classList.add("hide");
@@ -3413,7 +3538,7 @@ function startEdit(id){
  $("jD").value=b.date||today();$("jTm").value=b.time||"";
  $("jP").value=b.platform;if($("jP").value!==b.platform){$("jP").value="__other";$("jPc").value=b.platform;$("jPc").classList.remove("hide")}else $("jPc").classList.add("hide");
  $("jPr").value=prodOf(b);$("jE").value=typeOf(b);$("jL").value=b.legs==null?"":b.legs;$("jM").value=b.market||"";
- $("jS").value=b.stake;$("jC").value=b.ccy;if($("jC").value!==b.ccy){$("jC").value="__other";$("jCc").value=b.ccy}
+ unraw();$("jS").value=b.stake;$("jC").value=b.ccy;if($("jC").value!==b.ccy){$("jC").value="__other";$("jCc").value=b.ccy}
  ccySync();if(b.ccy!=="USD")$("jRt").value=erate(b);
  $("jF").checked=!!b.free;$("jBo").value=b.boost||"";$("jLv").value=b.legsVoid||"";$("jAo").value=b.adjOdds||"";$("jAoW").classList.toggle("hide",!(b.legsVoid>0));
  $("jSp").value=b.sport||"";$("jLi").checked=!!b.live;$("jEv").value=b.event||"";$("jSe").value=b.selection||"";$("jMt").value=b.mtype||"";
@@ -3436,7 +3561,7 @@ function leaveEdit(why){var id=EDIT,x=WAS,f,v={},typed,more;if(!id)return;
  if(!f||!(Object.keys(f).some(function(k){return k!=="payout"&&JSON.stringify(f[k])!==JSON.stringify(x.f[k])})||$("jY").value!==x.box)){resetForm();return}
  $("jForm").querySelectorAll("input,select,textarea").forEach(function(e){if(e.id)v[e.id]=e.type==="checkbox"?e.checked:e.value});typed=x.typed;more=$("jMore").open;resetForm();
  toast("Your changes were not saved.",{label:"Keep editing",ms:9000,k:"keep",fn:function(){startEdit(id);if(EDIT!==id){toast("This bet was deleted meanwhile, so there is nothing to change.");return}WAS=x;
-  $("jC").value=v.jC;$("jCc").value=v.jCc;ccySync();Object.keys(v).forEach(function(i){var e=$(i);if(e.type==="checkbox")e.checked=v[i];else e.value=v[i]});
+  $("jC").value=v.jC;$("jCc").value=v.jCc;ccySync();Object.keys(v).forEach(function(i){var e=$(i);if(e.type==="checkbox")e.checked=v[i];else e.value=v[i]});RTT=true;
   $("jPc").classList.toggle("hide",$("jP").value!=="__other");$("jAoW").classList.toggle("hide",!(parseInt($("jLv").value,10)>0));$("jMore").open=more;WAS.typed=typed;      /* only what you typed counts as a change, also when the bet changed on another device meanwhile */
   spoSync();clvHint();jPrev();payHint();dupWarn();guards()}})}
 $("jAdd").onclick=function(){
@@ -3451,6 +3576,9 @@ $("jAdd").onclick=function(){
  if(!cc){toast("Enter the currency code.");$("jCc").focus();return}
  if(!/^[A-Z0-9]{2,6}$/.test(cc)){toast("Use a short currency code, like KES or GHS.");$("jCc").focus();return}
  if(!(rt>0)){toast("Enter the exchange rate: how many "+cc+" make 1 USD.");$("jRt").focus();return}
+ var eb=EDIT?byId(S.bets)[EDIT]:null,br=eb&&eb.rate===rt?"":badRate(cc,rt);if(br){toast(br);$("jRt").focus();return}
+ var bo=["jO","jAo","jCl"].filter(function(i){var v=odVal(i);return $(i).value.trim()!==""&&!$(i).disabled&&(isNaN(v)||i==="jO"&&$("jPr").value==="Sports"&&v<=1&&!(eb&&eb.odds===v))})[0];
+ if(bo){toast("Check the odds, for example 1.85.");$(bo).focus();return}
  var a=jPrev();if(a==null){toast($("jPrev").textContent);return}
  var f=formBet(a),out=f.outcome;
  if(!f.time&&!EDIT&&out==="PENDING"&&f.date===today()){var n=new Date();f.time=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0")}
@@ -3463,7 +3591,7 @@ $("jAdd").onclick=function(){
   if(back&&box&&ch.indexOf("outcome")<0&&b.outcome!==out)ch.push("outcome");      /* an amount you typed goes with the result it was typed for */
   /* a stake, its currency and its rate belong together; a cash-out saved meanwhile in the other currency is converted */
   var amt=["stake","ccy","rate"],c0=b.ccy,s0=b.stake,e0=erate(b);
-  if(!b.chain&&amt.some(function(k){return ch.indexOf(k)>=0}))amt.forEach(function(k){if(ch.indexOf(k)<0&&b[k]!==f[k])ch.push(k)});
+  if(!b.chain&&amt.some(function(k){return ch.indexOf(k)>=0}))amt.forEach(function(k){if(ch.indexOf(k)<0&&b[k]!==f[k]&&!(k==="rate"&&b.ccy===f.ccy))ch.push(k)});
   ch.forEach(function(k){b[k]=f[k]});d1=dueBack(b);
   if(!box&&b.ccy!==c0&&b.stake!==s0&&d0==null)b.payout=r2(pay/e0*erate(b));
   if(!b.chain){if(box){if(back||ch.indexOf("outcome")>=0)b.payout=f.payout}
@@ -3472,7 +3600,7 @@ $("jAdd").onclick=function(){
   if((b.payout||0)!==pay&&!ch.length)ch.push("payout");
   if(ch.length){if(open&&settled(b))b.settledOn=today();b.editedOn=today();stamp(b)}
   if(!(S.rates[cc]>0)&&cc!=="USD")S.rates[cc]=rt;
-  resetForm();var tp=rowTops();save();all();flip(tp);glow(rowEl(eid),"hi");toast(ch.length?"Changes saved.":"Nothing was changed.");return}
+  resetForm();var tp=rowTops();save();all();flip(tp);glow(rowEl(eid),"hi");toast(ch.length?"Changes saved."+(open&&settled(b)?onDay(b):""):"Nothing was changed.");return}
  f.id=uid();if(hit.length)f.overLimit=hit.map(function(x){return x.key});LOCKOK=false;S.bets.push(stamp(f));
  if(!(S.rates[cc]>0)&&cc!=="USD")S.rates[cc]=rt;   /* remember a new currency for next time */
  cleanForm();if(SH&&SH.kind==="add")shutSheet(true);var tops=rowTops();save();all();flip(tops);enter(f.id);saved();
@@ -3486,12 +3614,12 @@ $("xAdd").onclick=function(){var a=tick($("xA").value),sd=$("xS").value,q=parseF
  if(!(q>0)){toast("Enter a quantity.");return}
  if(sd!=="MOVE"&&!(p>0)){toast("Enter the price per coin in USD.");return}
  if(sd==="MOVE"&&(!w||!to||w===to)){toast("Say where the coins move from and to.");return}
- if(sd!=="BUY"){var h=cryS().filter(function(r){return r.a===a})[0];if(!h||h.qty<q-1e-9)toast("Note: that's more "+a+" than the "+(h?qf(h.qty):"0")+" your log shows.")}
+ var over="";if(sd!=="BUY"){var h=cryS().filter(function(r){return r.a===a})[0];if(!h||h.qty<q-1e-9)over=" That is more "+a+" than the "+(h?qf(h.qty):"0")+" your log shows, so a buy is missing."}
  var t={id:uid(),date:$("xD").value||today(),asset:a,side:sd,qty:q,price:sd==="MOVE"?0:p,fee:parseFloat($("xF").value)||0,where:w};
  if(sd==="MOVE")t.to=to;S.tx.push(t);
  var isNew=!cgId(a)&&!S.coins[a];
  $("xQ").value="";$("xP").value="";$("xF").value="0";$("xA").value=a;save();rCry();if(isNew)fetchPx(true);
- toast(sd==="BUY"?"Buy added.":sd==="SELL"?"Sell added.":"Move added.")};
+ toast((sd==="BUY"?"Buy added.":sd==="SELL"?"Sell added.":"Move added.")+over)};
 $("xS").onchange=xSide;$("xA").onchange=function(){$("xA").value=tick($("xA").value);xSide()};
 $("pxRef").onclick=function(){fetchPx(true)};
 /* sports-only fields step aside for casino and crypto; closing odds show your price edge as you type */
@@ -3514,17 +3642,25 @@ $("tuAdd").onclick=function(){var ty=$("tuT").value,a=parseFloat($("tuA").value)
 $("tuT").onchange=function(){tuType();if($("tuT").value==="in")rPlan()};
 ["plA","plC","plS"].forEach(function(i){$(i).onchange=function(){S.plan.amt=Math.max(0,parseFloat($("plA").value)||0);S.plan.ccy=$("plC").value;S.plan.start=$("plS").value||"";save();rCry()}});
 ["clV","clS","clSt"].forEach(function(i){$(i).onchange=function(){S.cryLim={maxVal:Math.max(0,parseFloat($("clV").value)||0),maxShare:Math.min(100,Math.max(0,parseFloat($("clS").value)||0)),stable:$("clSt").checked};save();rCry()}});
-["rD","rM","rS","rC","rN","rL","rSW","rSM","rCW","rCM","rLk"].forEach(function(i){$(i).onchange=function(){
+["rD","rM","rS","rC","rN","rL","rSW","rSM","rCW","rCM","rLk"].forEach(function(i){$(i).onchange=function(){var was=limCcy();
  S.risk=Object.assign({},S.risk,{daily:parseFloat($("rD").value)||0,monthly:parseFloat($("rM").value)||0,stake:parseFloat($("rS").value)||0,ccy:$("rC").value,
   normal:parseFloat($("rN").value)||0,maxLegs:Math.max(0,parseInt($("rL").value,10)||0),
   sWeek:Math.max(0,parseFloat($("rSW").value)||0),sMonth:Math.max(0,parseFloat($("rSM").value)||0),cWeek:Math.max(0,parseFloat($("rCW").value)||0),cMonth:Math.max(0,parseFloat($("rCM").value)||0),
-  lock:$("rLk").value});save();rRisk();guards()}});
+  lock:$("rLk").value});save();rRisk();guards();
+ if(i==="rC"&&was!==limCcy()){var c=limCcy(),K=[["daily"," a day"],["sWeek"," a week"],["cWeek"," a week"],["sMonth"," a month"],["cMonth"," a month"],["monthly"," staked a month"],["stake"," for one bet"],["normal"," for one bet"]],s=K.map(function(k){return +S.risk[k[0]]||0}),f=K.filter(function(k){return +S.risk[k[0]]>0})[0];
+  if(!f)return;
+  /* the currency these amounts were typed in: going back to it leaves nothing to convert */
+  if(!LIMB||LIMB.s!==s.join())LIMB={c:was,s:s.join()};
+  if(LIMB.c===c){toast("Your limits are in "+c+" again: "+fcy(S.risk[f[0]],c)+f[1]+".");return}
+  toast("Your limits now read "+fcy(S.risk[f[0]],c)+f[1]+". The amounts were not converted.",{label:"Convert them",ms:9000,fn:function(){if(limCcy()!==c||!LIMB)return;var from=LIMB.c;LIMB=null;
+   K.forEach(function(k){var v=(+S.risk[k[0]]||0)/rateOf(from)*rateOf(c);S.risk[k[0]]=c==="USD"||c==="USDT"?r2(v):Math.round(v)});save();rRisk();guards()}})}}});
+var LIMB=null;
 $("mAdd").onclick=function(){var a=parseFloat($("mA").value)||0,c=$("mC").value;if(!(a>0)){toast("Enter the amount.");return}
- S.cash.push({id:uid(),date:$("mD").value||today(),platform:$("mP").value,type:$("mT").value,amt:a,ccy:c,rate:rateOf(c),prod:$("mPr").value,note:$("mN").value.trim().slice(0,80)});
+ S.cash.push({id:uid(),date:$("mD").value||today(),platform:$("mP").value,type:$("mT").value,amt:a,ccy:c,rate:fxDay(c,$("mD").value||today())||formRate(c),prod:$("mPr").value,note:$("mN").value.trim().slice(0,80)});
  $("mA").value="";$("mN").value="";save();rRisk();toast(($("mT").value==="out"?"Withdrawal":"Deposit")+" logged: "+fcy(a,c)+".")};
 $("sTtl").onchange=function(){S.title=$("sTtl").value||"Day Book";save();all()};
-$("sFx").onchange=function(){S.fx=parseFloat($("sFx").value)||1471;S.rates.RWF=S.fx;if(!EDIT)$("jRt").value="";save();all()};
-$("sDisp").onchange=function(){S.disp=$("sDisp").value;save();all()};
+$("sFx").onchange=function(){var v=parseFloat($("sFx").value);if(!(v>=100&&v<=10000)){toast("Enter how many francs one dollar costs, for example 1471.");$("sFx").value=S.fx;return}S.fx=v;S.rates.RWF=S.fx;if(!EDIT)$("jRt").value="";save();all()};
+$("sDisp").onchange=function(){S.disp=$("sDisp").value;CCYA=true;ls(CCYOK,"1");save();all()};
 $("cPrev").onclick=function(){calM=new Date(calM.getFullYear(),calM.getMonth()-1,1);rCal()};
 $("cNext").onclick=function(){calM=new Date(calM.getFullYear(),calM.getMonth()+1,1);rCal()};
 $("cTod").onclick=function(){var n=new Date();calM=new Date(n.getFullYear(),n.getMonth(),1);rCal()};
@@ -3621,12 +3757,13 @@ document.addEventListener("click",function(e){var t=e.target;if(!t.dataset||!t.d
   setTimeout(function(){URL.revokeObjectURL(u);a.remove()},400)}catch(err){}
  toast("Downloaded "+fn+".")});
 document.addEventListener("change",function(e){var i=e.target;if(!i.dataset||!i.dataset.rate)return;var v=parseFloat(i.value);
- if(!(v>0)){toast("A rate has to be more than 0.");i.value=S.rates[i.dataset.rate];return}S.rates[i.dataset.rate]=v;(S.rateAt=S.rateAt||{})[i.dataset.rate]=today();save();all();if(!EDIT)ccySync();toast(i.dataset.rate+" rate updated for new bets.")});
+ if(!(v>0)||badRate(i.dataset.rate,v)){toast(badRate(i.dataset.rate,v)||"A rate has to be more than 0.");i.value=S.rates[i.dataset.rate];return}S.rates[i.dataset.rate]=v;(S.rateAt=S.rateAt||{})[i.dataset.rate]=today();save();all();if(!EDIT)ccySync();toast(i.dataset.rate+" rate updated for new bets.")});
 $("rcAdd").onclick=function(){var c=$("rcCode").value.trim().toUpperCase(),v=parseFloat($("rcRate").value);
  if(!/^[A-Z0-9]{2,6}$/.test(c)){toast("Use a short currency code, like KES or GHS.");$("rcCode").focus();return}
  if(c==="USD"){toast("USD is the base currency; it doesn't need a rate.");return}
  if(!(v>0)){toast("Enter how many "+c+" make 1 USD.");$("rcRate").focus();return}
- S.rates[c]=v;$("rcCode").value="";$("rcRate").value="";save();all();toast(c+" added.")};
+ if(badRate(c,v)){toast(badRate(c,v));$("rcRate").focus();return}
+ S.rates[c]=v;(S.rateAt=S.rateAt||{})[c]=today();$("rcCode").value="";$("rcRate").value="";save();all();toast(c+" added.")};
 arm($("rsd"),function(){swapDoc(DEMO(),"Sample data loaded.")});
 arm($("clr"),function(){swapDoc(BLANK(),"Everything erased.")});
 
