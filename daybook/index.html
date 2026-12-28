@@ -121,6 +121,7 @@ a{color:var(--ac)}
 .app button:hover{background:var(--s2)}.app button:active{transform:scale(.98)}
 .app button.p{background:var(--ac);border-color:var(--ac);color:var(--bg)}.app button.p:hover{filter:brightness(1.08)}
 .app button.d{color:var(--dn)} .app button.xs{padding:2px 7px;font-size:10.5px}
+@media (min-width:721px){.app .c-dl button.xs{padding:5px 8px;font-size:12px}.app .c-dl button+button,.app .pd [data-del]{margin-left:8px}}
 .app button[data-armed]{background:var(--dnb);color:var(--dn);border-color:var(--dn)}
 .app nav{position:relative;display:flex;gap:2px;margin:12px 0 0;overflow-x:auto;border-bottom:1px solid var(--bd)}
 .app nav button{position:relative;z-index:1;border:none;background:none;border-radius:0;border-bottom:2px solid transparent;padding:8px 12px;color:var(--t2);white-space:nowrap}
@@ -305,7 +306,6 @@ a{color:var(--ac)}
  .app .card{padding:11px 12px}
  #hold td,#hold th,#xTab td,#xTab th{padding:6px 3px}
  .mode{font-size:12px}
- .toast{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
  .app #rPlat td,.app #rPlat th,.app #rTag td,.app #rTag th{padding:6px 3px}
  .app #rPlat td.n,.app #rTag td.n{font-size:10.5px;letter-spacing:-.02em}.app #rPlat .gn{gap:5px}
  /* breakdown rows become cards */
@@ -361,6 +361,15 @@ a{color:var(--ac)}
  .app table.jt tr.cas .c-od::after{content:"\d7"}.app table.jt tr.cas .c-rt::before{content:"\2192  "}.app table.jt tr.cas .c-rt,.app table.jt tr.cas .c-sk{color:var(--t2)}
  /* a waiting bet: its buttons on one row, the cash-out box on the next */
  .pd .ro-b .ro-ca{order:9;flex:1 1 100%}.pd .ro-b .ro-ca input{flex:1;width:auto;min-width:0}
+ .pd .ro-b{gap:8px}.app .pd .ro-b button,.app .pd .ro-b input{min-height:44px;font-size:14px}.pd .ro-b>button[data-settle="WON"],.pd .ro-b>button[data-settle="LOST"]{flex:1}
+ .pd:not(.jd) .ro-b>div{display:none}
+ /* a tap anywhere on a bet opens it; Delete is inside, away from Edit */
+ .app .c-dl [data-del],.app .pd [data-del]{display:none}
+ .app table.jt tr[data-row]{cursor:pointer}
+ .app .c-dl [data-edit]{min-height:44px;min-width:52px;margin:-12px -6px -12px 0;padding:0 6px;border:none;background:none;color:var(--ac);font-size:13px;text-align:right}
+ @media (min-width:350px){.app #xTab select.xw{min-width:72px}}@media (max-width:349px){.app #xTab td button.xs[data-dtx]{min-width:0!important;padding:0 1px!important}.app #xTab th,.app #xTab td{padding-inline:2px!important}}.app #xTab td button.xs[data-dtx]{padding:0 4px;font-family:var(--sans)}.app #xTab th,.app #xTab td{padding-inline:4px}
+ .app td button.xs:not([data-edit]):not([data-day]){min-height:38px;min-width:44px;font-size:12px}
+ .app #jForm #jDel,.app #jForm #jCancel,.app #jForm #jAdd{min-height:44px;font-size:14px}
  #jrnl>#jForm,.jtop h2{display:none}
  .jtop{justify-content:flex-start}.jtop button{flex:1}
  .app .jq{width:100%}.app .jq input{flex:1;width:auto;min-width:0}
@@ -382,6 +391,11 @@ a{color:var(--ac)}
 .lim-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12.5px}
 .lim-h strong{font:500 13px var(--mono)}
 .lim-t{height:8px;border-radius:4px;background:var(--s3);overflow:hidden;margin:7px 0 5px}
+.lim-t{position:relative}
+/* today's limit: what is lost, then what is staked in bets still waiting */
+#limBar .lim-t i{background:var(--dn)}
+#limBar .lim-t i#limWait{position:absolute;top:0;left:0;width:0;transform:none;border-radius:0;background:repeating-linear-gradient(135deg,var(--wn) 0 4px,var(--wnb) 4px 8px)}
+#limBar .sm{font-size:13px;line-height:1.4}
 .lim-t i{display:block;height:100%;width:100%;border-radius:4px;background:var(--up);transform:scaleX(0);transform-origin:left center}
 .lim.warn2 .lim-t i{background:var(--wn)}.lim.warn2 .lim-h strong{color:var(--wn)}
 .lim.bad .lim-t i{background:var(--dn)}.lim.bad .lim-h strong{color:var(--dn)}.lim.bad{border-color:var(--dn)}
@@ -394,6 +408,9 @@ a{color:var(--ac)}
 .pendline{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding:10px 12px!important;border:1px dashed var(--wn)!important;background:var(--wnb)!important;color:var(--tx)!important;border-radius:8px!important;font-size:12.5px!important;text-align:left}
 .pendline b{color:var(--wn)}
 .pd{margin-bottom:8px}
+/* a bet that just got its result keeps its place, with a way back */
+.jd{display:flex;flex-direction:column;border-style:solid;border-color:var(--bd);background:var(--surf)}.jd .ro-b{margin-top:auto;padding-top:9px}
+.jd .ro-b b{font-size:14px}.app .jd [data-unset]{min-width:84px;min-height:38px;font-size:14px}
 .pd .ro-pt .gn{white-space:normal}
 .pd .sub2{font-size:11.5px;color:var(--t2);margin-top:2px}
 .jsub{display:block;font-size:10.5px;color:var(--t3);font-weight:400}
@@ -413,7 +430,10 @@ a{color:var(--ac)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.28s;animation-timing-function:ease-out}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--tx);color:var(--bg);
  padding:9px 14px;border-radius:6px;font-size:13px;max-width:calc(100% - 32px);z-index:40;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;align-items:center;gap:14px}
-.toast .tact{background:none;border:none;padding:2px 0;margin:0;color:inherit;font:600 13px var(--sans);text-decoration:underline;cursor:pointer}
+.toast .tact{background:none;border:none;padding:0 10px;margin:-9px -8px;min-height:44px;color:inherit;font:600 14px var(--sans);text-decoration:underline;white-space:nowrap;cursor:pointer}
+/* on a phone, above the bar with the pages */
+@media (max-width:720px){.toast{bottom:calc(76px + env(safe-area-inset-bottom,0px));width:max-content}}
+.toast.up{bottom:auto;top:calc(8px + env(safe-area-inset-top,0px))}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -542,7 +562,7 @@ a{color:var(--ac)}
   <div id="perDash"></div>
   <div class="lim hide" id="limBar">
     <div class="lim-h"><span id="limTxt"></span><strong id="limPct" data-nk="lim"></strong></div>
-    <div class="lim-t" id="limTrack" role="progressbar" aria-label="Today's loss against your daily limit" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="limFill"></i></div>
+    <div class="lim-t" id="limTrack" role="progressbar" aria-label="Today's loss against your daily limit" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="limFill"></i><i id="limWait"></i></div>
     <div class="mut sm" id="limSub"></div>
   </div>
   <div id="limLate"></div>
@@ -629,7 +649,7 @@ a{color:var(--ac)}
       <div><label for="jX">Mistake tags</label><input list="dlX" id="jX" name="mistake-tags" placeholder="chased, tilt, too many legs"><datalist id="dlX"></datalist></div>
     </div>
     <div style="margin-top:9px"><label for="jN">Note: why did you take it?</label><textarea id="jN" name="note" rows="2"></textarea></div>
-    <div class="row" style="margin-top:10px"><div style="flex:1"></div><span class="okmark hide" id="jOk" role="status">✓ Saved</span><button class="hide" id="jCancel">Cancel</button><button class="p" id="jAdd">Add bet</button></div>
+    <div class="row" style="margin-top:10px"><button class="d hide" id="jDel">Delete bet</button><div style="flex:1"></div><span class="okmark hide" id="jOk" role="status">✓ Saved</span><button class="hide" id="jCancel">Cancel</button><button class="p" id="jAdd">Add bet</button></div>
     <div class="note" id="jPrev"></div>
   </div>
   <h2>Rollovers</h2>
@@ -887,7 +907,11 @@ function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}return null}
 function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-var tT;function toast(m,o){var t=$("toast"),was=t.classList.contains("hide");o=o||{};t.textContent="";
+/* k: what the message is about, so that a second delete can add to the message of the first */
+function toastAt(){$("toast").classList.toggle("up",hUp())}      /* above an open sheet or menu, never over its buttons */
+/* take back a message whose button no longer fits what is on the screen */
+function unsay(ks){var t=$("toast");if(ks.indexOf(t.dataset.k)>=0){clearTimeout(tT);t.classList.add("hide")}}
+var tT;function toast(m,o){var t=$("toast"),was=t.classList.contains("hide");o=o||{};toastAt();t.style.pointerEvents=o.label?"":"none";t.textContent="";t.dataset.k=o.k||"";
  var sp=document.createElement("span");sp.textContent=m;t.appendChild(sp);
  if(o.label){var b=document.createElement("button");b.className="tact";b.textContent=o.label;b.onclick=function(){clearTimeout(tT);t.classList.add("hide");o.fn()};t.appendChild(b)}
  t.classList.remove("hide");clearTimeout(tT);tT=setTimeout(function(){t.classList.add("hide")},o.ms||3200);
@@ -896,6 +920,13 @@ function arm(btn,fn){var lbl=btn.textContent;btn.onclick=function(){
  if(btn.dataset.armed){clearTimeout(btn._t);delete btn.dataset.armed;btn.textContent=lbl;fn();return}
  btn.dataset.armed="1";btn.textContent="Click again to confirm";
  btn._t=setTimeout(function(){delete btn.dataset.armed;btn.textContent=lbl},4000)}}
+
+/* a second quick tap on the same spot never acts on whatever has moved there meanwhile */
+var TAP=null;
+document.addEventListener("click",function(e){var n=Date.now(),t=e.target.closest&&e.target.closest("[data-settle],[data-unset],[data-ro],[data-rundo],[data-rodel],[data-del],[data-cdel],[data-dtx],[data-dop],[data-dtu],[data-dcash]");
+ if(!t||!e.detail)return;      /* a key or a script: no place on the screen */
+ if(TAP&&n-TAP.t<900&&Math.abs(e.clientX-TAP.x)<40&&Math.abs(e.clientY-TAP.y)<40){TAP.t=n;e.stopPropagation();e.preventDefault();return}
+ TAP={t:n,x:e.clientX,y:e.clientY}},true);
 
 /* ---------- sample data (fictional) ---------- */
 function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -1090,7 +1121,7 @@ function openDoc(d){
 function docBody(text,n){return packs()?packDoc(text,n):Promise.resolve(JSON.parse(text))}
 
 /* this device's copy */
-function load(){S=null;
+function load(){S=null;JUST=[];DELS=[];unsay(["del","set","keep"]);      /* an Undo belongs to the journal it was made in */
  if(MODE==="own"&&USER){var o=ls(OWNK);if(o&&o!==USER.id)holdCopy(o);if(ls(KEYS.own)===null)heldBack();
   if(ls(KEYS.own)===null)ls(OWNK,USER.id);                                /* nothing here yet: this copy is the account's from the start */
   else if(!ls(OWNK)){var m=marks();if(m.loc===undefined){m.loc=m.seq;lsPut(SYK,JSON.stringify(m))}}}   /* a journal kept in this browser only: remember what was in it before signing in */
@@ -1110,8 +1141,8 @@ function save(o){o=o||{};
  fixIds(S);if(!S.gone||typeof S.gone!=="object")S.gone={};
  var cur=ls(KEYS.own),T=textsOf(S),B0=BASE||textsOf(BLANK()),df=diffOf(B0,T),now=o.at||Date.now(),lists={};
  /* a changed entry, or a deleted one that is put back, carries the moment it happened: between two devices the later change wins */
- df.up.forEach(function(x){var k=x[0]+"/"+x[1];if(x[2]&&!S.gone[k])return;delete S.gone[k];
-  var h=lists[x[0]]=lists[x[0]]||byId(recs(S,x[0]));if(x[0]==="bets")markHalves(h[x[1]],B0.l.bets[x[1]],now);h[x[1]].chg=now;T.l[x[0]][x[1]]=JSON.stringify(h[x[1]])});
+ df.up.forEach(function(x){var k=x[0]+"/"+x[1],bk=!!S.gone[k];if(x[2]&&!bk)return;delete S.gone[k];
+  var h=lists[x[0]]=lists[x[0]]||byId(recs(S,x[0]));if(x[0]==="bets")markHalves(h[x[1]],B0.l.bets[x[1]]||(bk?JSON.stringify(h[x[1]]):undefined),now);h[x[1]].chg=now;T.l[x[0]][x[1]]=JSON.stringify(h[x[1]])});
  df.del.forEach(function(x){S.gone[x[0]+"/"+x[1]]=now});
  function loud(){if(o.quiet||o.adopt)df.keys=df.keys.filter(function(k){return k!=="prices"&&k!=="pxMeta"&&k!=="coins"})}loud();
  if(!SY.full&&cur!==null&&cur!==TXT){             /* another tab saved since: put this change on top of its copy */
@@ -1417,7 +1448,7 @@ function rows(){
   if(F.stat==="Cash-outs"&&b.outcome!=="CASHOUT")return false;
   return true;});
 }
-function pend(every){return S.bets.filter(function(b){return !settled(b)&&(every||fmatch(b))}).sort(function(a,b){return (b.date+(b.time||"")).localeCompare(a.date+(a.time||""))})}
+function pend(every){return S.bets.filter(function(b){return !settled(b)&&(every||fmatch(b))}).sort(byWait)}
 function openRows(){if(F.prod||F.tag||F.stat||F.legs||F.per!=="all")return [];
  return S.openings.filter(function(o){return platMatch(o.platform)})}
 function openNet(){return openRows().reduce(function(a,o){return a+usd(o.net,o.ccy)},0)}
@@ -2125,6 +2156,17 @@ function todayPL(){var t=today(),v=0,n=0;S.bets.forEach(function(b){if(settled(b
 function limPart(loss,lim){var p=lim>0?loss/lim:0;return Math.abs(p-1)<1e-9?1:p}
 function limState(){var lim=limUsd(),t=todayPL(),loss=Math.max(0,-t.v),p=limPart(loss,lim);
  return {lim:lim,v:t.v,n:t.n,loss:loss,p:p,level:lim<=0?"off":p>=1?"bad":p>=0.75?"warn":"ok"}}
+/* an amount kept in dollars, in the currency you set your limits in */
+function ML(u){var c=limCcy(),v=Math.abs(u)*rateOf(c),d=c==="USD"||c==="USDT"?.005:.5;if(v<d)v=0;return (u<0&&v?"-":"")+fcy(v,c)}
+/* today against the daily limit, in the currency of your limits. open: staked in bets placed today that still wait for a result (a rollover
+   step too). last: what is left of the limit if all of them lose */
+function dayRisk(){var t=today(),o={lim:+(S.risk||{}).daily||0,v:0,open:0,m:0};function wait(s){if(s>0){o.open+=s;o.m++}}
+ S.bets.forEach(function(b){if(b.date!==t||roll(b))return;if(settled(b))o.v+=limPl(b);else wait(limStake(b))});
+ openBets(true).forEach(function(x){if(x.c&&x.date===t)wait(limAmt(chainNow(x.c).amt,x.c.ccy))});
+ o.left=Math.max(0,o.lim+Math.min(0,o.v));o.last=o.lim+Math.min(0,o.v-o.open);o.over=overLim(o.open-o.v,o.lim);return o}
+function dayText(d){var c=limCcy(),one=c==="USD"||c==="USDT"?.005:.5,t=d.v<=-one?"You can lose "+fcy(d.left,c)+" more today.":d.v>=one?"You are up today, so none of your limit is used.":"None of today's limit is used yet.";
+ if(d.m)t+=" If "+(d.m===1?"today's waiting bet loses":d.m===2?"both of today's waiting bets lose":"all "+d.m+" of today's waiting bets lose")+", "+(d.over?"you end "+fcy(-d.last,c)+" over your limit.":d.last<one?"your limit is used up.":fcy(d.last,c)+" is left.");
+ return t}
 /* ---- weekly and monthly loss limits, separately for betting (sports) and casino ----
    Weeks start on Monday. Monthly limits include a monthly roll-up dated in that month; weekly ones don't. */
 function weekStart(ds){var d=new Date(ds+"T12:00:00"),k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);
@@ -2180,6 +2222,10 @@ function guardFor(o){var w={},r=S.risk||{},nu=normUsd(),ml=+r.maxLegs||0,ls=limS
  if(ml>0&&o.legs>ml)w.legs={max:ml};
  if(o.live)w.live=true;
  if(ls.level==="bad"&&o.date===today())w.daily={loss:ls.loss,lim:ls.lim};
+ /* not reached yet, but this bet and the ones still waiting would pass it if they all lose */
+ else if(!o.free&&!o.roll&&o.stakeLim>0&&o.date===today()&&(o.out==="PENDING"||o.out==="LOST")){var d=dayRisk(),x=o.was&&o.was.date===o.date&&!roll(o.was)?o.was:null,v=d.v,op=d.open,n=d.m,had=0;
+  if(x){if(settled(x)){v-=limPl(x);had=Math.max(0,-limPl(x))}else{had=limStake(x);op-=had;if(had>0)n--}}
+  if(o.stakeLim-had>=.005&&overLim(op+o.stakeLim-v,d.lim))w.day={over:op+o.stakeLim-v-d.lim,lim:d.lim,more:n,lost:o.out==="LOST",now:overLim(o.stakeLim-v,d.lim)?o.stakeLim-v-d.lim:0}}
  return w}
 
 /* ---------- crypto: any coin, where it is held, live prices ---------- */
@@ -2293,21 +2339,27 @@ function ghost(r){if(!r||still())return;var g=layer(r,"ghost");
  g.animate([{opacity:.9,transform:"scaleY(1)"},{opacity:0,transform:"scaleY(.3)"}],{duration:200,easing:"ease-out",fill:"forwards"});setTimeout(function(){g.remove()},260)}
 function enter(id,kind){var el=rowEl(id);if(!el)return null;anim(el,[{opacity:0,transform:"translateY(-10px)"},{opacity:1,transform:"none"}],260);glow(el,kind||"hi");return el}
 function saved(){var o=$("jOk");o.classList.remove("hide");anim(o,[{opacity:0,transform:"scale(.7)"},{opacity:1,transform:"none"}],180);clearTimeout(o._t);o._t=setTimeout(function(){o.classList.add("hide")},1400)}
-/* delete: the row closes up, and for 5 seconds the toast can put it back */
+/* delete, with a way back in the message. Entries deleted while that message is still up come back together */
+var DELS=[];
+function short(t){t=String(t||"").trim();return t.length>38?t.slice(0,36).trim()+"…":t}
+function takeOut(l,id,what,more){var a=recs(S,l),i=-1;a.forEach(function(x,n){if(x.id===id)i=n});if(i<0)return null;
+ var t=$("toast");if(!more&&(t.classList.contains("hide")||t.dataset.k!=="del"))DELS=[];
+ var x=a[i],D=DELS;D.push({l:l,i:i,x:x});a.splice(i,1);
+ return {x:x,say:function(msg){toast(msg?msg:D.length>1?D.length+" entries deleted.":"Deleted: "+(short(what(x))||"one entry")+".",{label:"Undo",ms:9000,k:"del",fn:function(){
+  if(D===DELS)DELS=[];var t0=rowTops(),n=0;
+  D.slice().reverse().forEach(function(d){var b=recs(S,d.l);if(b.some(function(y){return y.id===d.x.id}))return;b.splice(Math.min(d.i,b.length),0,d.x);n++});
+  save();all();flip(t0);D.forEach(function(d){if(d.l==="bets")enter(d.x.id)});toast(n===1?"It is back.":n?n+" entries are back.":"It was already back.")}})}}}
 function delEntry(id){
- var i=-1;S.bets.forEach(function(x,n){if(x.id===id)i=n});if(i<0)return;var b=S.bets[i];if(EDIT===id)resetForm();
- var el=rowEl(id),rect=el&&!still()?el.getBoundingClientRect():null,tops=rowTops();
- S.bets.splice(i,1);save();all();ghost(rect);flip(tops);
- toast("Bet deleted.",{label:"Undo",ms:5000,fn:function(){
-  if(S.bets.some(function(x){return x.id===b.id}))return;
-  var t=rowTops();S.bets.splice(Math.min(i,S.bets.length),0,b);save();all();flip(t);enter(b.id);toast("Bet restored.")}});
-}
+ var had=byId(S.bets)[id];if(!had)return;if(EDIT===id)resetForm();
+ var el=rowEl(id),rect=el&&!still()?el.getBoundingClientRect():null,tops=rowTops(),d=takeOut("bets",id,function(b){return title(b)||"Bet"});
+ save();all();ghost(rect);flip(tops);d.say()}
+function delRec(l,id){var d=takeOut(l,id,function(x){var t=entryText(l,x);return t[1]+(t[2]&&l!=="tx"?", "+t[2]:"")});if(d){save();all();d.say()}}
 
 /* ---------- bottom sheets (phones) ----------
    A sheet borrows cards that already exist on the page: they move in when it opens and go back when it closes. */
 var SH=null,SHFIN=null;
 function isPhone(){return !!(window.matchMedia&&matchMedia("(max-width:720px)").matches)}
-function openSheet(title,nodes,o){o=o||{};if(SH)shutSheet(true);if(SHFIN)SHFIN();   /* finish closing any earlier sheet first, so its cards are back in place */
+function openSheet(title,nodes,o){o=o||{};unsay(["keep"]);if(SH)shutSheet(true);if(SHFIN)SHFIN();   /* finish closing any earlier sheet first, so its cards are back in place */
  var body=$("bsB"),items=[];
  nodes.forEach(function(n){var ph=document.createComment("in sheet");n.parentNode.insertBefore(ph,n);var h=null;
   if(nodes.length>1&&n.dataset.sheetTitle){h=document.createElement("h2");h.textContent=n.dataset.sheetTitle;body.appendChild(h)}
@@ -2317,8 +2369,8 @@ function openSheet(title,nodes,o){o=o||{};if(SH)shutSheet(true);if(SHFIN)SHFIN()
  $("bsd").style.opacity="";$("bs").style.transform="";$("bsd").classList.remove("hide");$("bs").classList.remove("hide");
  document.documentElement.classList.add("noscroll");body.scrollTop=0;
  anim($("bsd"),[{opacity:0},{opacity:.45}],200);anim($("bs"),[{transform:"translateY(100%)"},{transform:"none"}],280);
- try{$("bs").focus({preventScroll:true})}catch(e){}}
-function shutSheet(silent,fromY){if(!SH)return;var s=SH;SH=null;
+ try{$("bs").focus({preventScroll:true})}catch(e){}hSync()}
+function shutSheet(silent,fromY,why){if(!SH)return;var s=SH;SH=null;hSync();
  function fin(){if(SHFIN!==fin)return;SHFIN=null;
   s.items.forEach(function(x){if(x.h)x.h.remove();x.ph.parentNode.insertBefore(x.n,x.ph);x.ph.remove()});
   $("bs").classList.add("hide");$("bsd").classList.add("hide");$("bs").style.transform="";$("bsd").style.opacity="";
@@ -2328,7 +2380,7 @@ function shutSheet(silent,fromY){if(!SH)return;var s=SH;SH=null;
  else{var b=$("bs");b.animate([{transform:fromY?"translateY("+fromY+"px)":"none"},{transform:"translateY(100%)"}],{duration:200,easing:"ease-in"});b.style.transform="translateY(100%)";
   $("bsd").animate([{opacity:.45},{opacity:0}],{duration:200});$("bsd").style.opacity="0";
   setTimeout(fin,210)}     /* a timer, not an animation event, puts everything back */
- if(!silent&&s.onClose)s.onClose()}
+ if(!silent&&s.onClose)s.onClose(why)}
 
 /* ---------- renderers ---------- */
 function tiles(arr){return arr.map(function(r){var k="";if(r[4]){numSpec(r[0],r[4].v,r[4].f,r[3],r[1]);k=' data-nk="'+esc(r[0])+'"'}
@@ -2367,16 +2419,16 @@ function rKPI(){
  bucket("repStake",bets(br),sband,DIMS.stake.o);
  bucket("repDow",bets(br),function(b){return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date(b.date+"T12:00:00").getDay()]},["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]);
  rPer();rFund();fetchPx(false);
- var ls=limState(),lb=$("limBar"),pt=openBets(true).filter(function(x){return x.date===today()}).reduce(function(a,x){return a+x.stake},0);rLate();
- lb.classList.toggle("hide",ls.level==="off");lb.classList.toggle("warn2",ls.level==="warn");lb.classList.toggle("bad",ls.level==="bad");
- if(ls.level!=="off"){var pc=Math.round(ls.p*100);
-  $("limTxt").innerHTML=ls.level==="bad"?"<strong>Daily loss limit reached.</strong> Today "+M(ls.v)+" against a limit of "+M(ls.lim):
-   ls.v<0?"Today "+M(ls.v)+" of your "+M(ls.lim)+" daily loss limit":"Today "+(ls.v>0?"+":"")+M(ls.v)+(ls.n?"":" (no settled bets yet)")+" &middot; daily loss limit "+M(ls.lim);
-  var lp=Math.min(1,ls.p).toFixed(3);$("limPct").textContent=pc+"%";numSpec("lim",pc,function(v){return Math.round(v)+"%"},ls.level,pc+"%");
+ var ls=limState(),lb=$("limBar"),dr=dayRisk(),near=ls.level==="warn"||(ls.level==="ok"&&dr.m>0&&dr.last<=dr.lim*.25);rLate();
+ lb.classList.toggle("hide",ls.level==="off");lb.classList.toggle("warn2",near);lb.classList.toggle("bad",ls.level==="bad");
+ if(ls.level!=="off"){var pc=Math.round(ls.p*100),lp=Math.min(1,ls.p).toFixed(3);
+  $("limTxt").innerHTML=ls.level==="bad"?"<strong>Daily loss limit reached.</strong> Today "+ML(ls.v)+" against a limit of "+ML(ls.lim):
+   ls.v<0?"Today "+ML(ls.v)+" of your "+ML(ls.lim)+" daily loss limit":"Today "+(ls.v>0?"+":"")+ML(ls.v)+(ls.n?"":" (no settled bets yet)")+" &middot; daily loss limit "+ML(ls.lim);
+  $("limPct").textContent=pc+"%";numSpec("lim",pc,function(v){return Math.round(v)+"%"},near?"warn":ls.level,pc+"%");
   if(LIMP!==lp){anim($("limFill"),[{transform:"scaleX("+LIMP+")"},{transform:"scaleX("+lp+")"}],450);LIMP=lp}
-  $("limFill").style.transform="scaleX("+lp+")";$("limTrack").setAttribute("aria-valuenow",Math.min(100,pc));
-  $("limSub").textContent=ls.level==="bad"?"Stopping here is the plan you set for yourself.":ls.level==="warn"?M(Math.max(0,ls.lim-ls.loss))+" left before you reach it."+(pt>0?" "+M(pt)+" more is at stake in bets placed today.":""):
-   (pt>0?M(pt)+" is at stake in bets placed today.":ls.n+" settled bet"+(ls.n===1?"":"s")+" today.")}
+  $("limFill").style.transform="scaleX("+lp+")";$("limWait").style.left=(lp*100).toFixed(1)+"%";$("limWait").style.width=(Math.max(0,Math.min(1-lp,(dr.lim-dr.last)/dr.lim-lp))*100).toFixed(1)+"%";
+  var sub=ls.level==="bad"?"Stopping here is the plan you set for yourself."+(dr.m?" "+fcy(dr.open,limCcy())+" more is waiting for a result.":""):dayText(dr);
+  $("limSub").textContent=sub;$("limTrack").setAttribute("aria-valuenow",Math.min(100,pc));$("limTrack").setAttribute("aria-valuetext",sub)}
  var pn=pend(),pst=pn.reduce(function(a,b){return a+sU(b)},0);$("dashPend").classList.toggle("hide",!pn.length);
  $("dashPend").innerHTML=pn.length?'<span><b>'+pn.length+' bet'+(pn.length===1?'':'s')+' waiting for a result</b> &middot; '+M(pst)+' at stake, not counted yet</span><span class="nw">Settle &rarr;</span>':'';
  /* the last day with results, one tap from its details */
@@ -2410,7 +2462,7 @@ function tbl(rs,days){var last="";
   (b.sport?'<span class="tag">'+esc(b.sport.toLowerCase())+'</span>':'')+(b.live&&(b.tags||[]).indexOf("live")<0?'<span class="tag">live</span>':'')+
   (b.free?'<span class="pill pm" style="margin-left:2px">free bet</span>':'')+(b.boost?'<span class="pill pn" style="margin-left:2px">boost +'+(+b.boost)+'%</span>':'')+(b.legsVoid?'<span class="pill pn" style="margin-left:2px">'+b.legsVoid+' void</span>':'')+
   (b.chain?'<span class="pill pn" style="margin-left:2px">step '+b.chain.step+'/'+b.chain.of+'</span>':'')+
-  '</td><td class="n c-dl" style="white-space:nowrap"><button class="xs" data-edit="'+esc(b.id)+'" aria-label="Edit bet">edit</button> <button class="xs d" data-del="'+esc(b.id)+'" aria-label="Delete bet">del</button></td></tr>'}).join("")+'</tbody></table>';
+  '</td><td class="n c-dl" style="white-space:nowrap"><button class="xs" data-edit="'+esc(b.id)+'" aria-label="Edit bet">Edit</button><button class="xs d" data-del="'+esc(b.id)+'" aria-label="Delete bet">Delete</button></td></tr>'}).join("")+'</tbody></table>';
 }
 /* ---------- rollovers ---------- */
 function fc(v,ccy){return fcy(v,ccy)}
@@ -2475,7 +2527,10 @@ function rRo(){
     '<td class="n">'+(n.st!=="stopped"?'<button class="xs" data-rundo="'+c.id+'">Undo last</button> ':'<button class="xs" data-rresume="'+c.id+'">Resume</button> ')+'<button class="xs d" data-rodel="'+c.id+'">Delete</button></td></tr>'}).join("")+'</tbody></table>':
   (act.length?'':'<div class="mut sm" style="margin-bottom:4px">No rollovers yet.</div>');
  document.querySelectorAll("[data-rodel]").forEach(function(b){arm(b,function(){var id=b.dataset.rodel;
-  S.bets=S.bets.filter(function(x){return !(x.chain&&x.chain.id===id)});S.chains=S.chains.filter(function(x){return x.id!==id});save();all();toast("Rollover deleted, with its bets.")})});
+  
+  var bs=S.bets.filter(function(x){return x.chain&&x.chain.id===id}).map(function(x){return x.id}),d=takeOut("chains",id,function(){return "a rollover"});if(!d)return;
+  if(bs.indexOf(EDIT)>=0)resetForm();bs.forEach(function(i){takeOut("bets",i,title,true)});save();all();
+  d.say(DELS.length===1+bs.length?"Rollover deleted"+(bs.length?", with its "+many(bs.length,"bet"):"")+".":"")})});
 }
 function roFind(id){return (S.chains||[]).filter(function(c){return c.id===id})[0]}
 function roStep(id,kind){
@@ -2488,9 +2543,12 @@ function roStep(id,kind){
  S.bets.push({id:uid(),date:pd.date||today(),platform:c.platform,product:c.product||"Sports",etype:"Single",market:(ev||c.name)+" (rollover step "+step+")",legs:1,stake:r2(stake),ccy:c.ccy,
   odds:odds>1?odds:0,outcome:kind,payout:r2(pay),tags:["rollover"],mist:[],note:"",chain:{id:c.id,step:step,of:c.target}});stamp(S.bets[S.bets.length-1]);
  save();all();
- var m=chainNow(c);
- toast(kind==="LOST"?"Rollover lost at step "+step+".":kind==="VOID"?"Step "+step+" void. Stake carried over; place the step again.":m.st==="done"?"Rollover complete! You're taking home "+fc(m.amt,c.ccy)+".":"Step "+step+" logged. Next stake: "+fc(m.amt,c.ccy)+".");
+ var m=chainNow(c),bid=S.bets[S.bets.length-1].id;
+ toast(kind==="LOST"?"Rollover lost at step "+step+".":kind==="VOID"?"Step "+step+" void. Stake carried over; place the step again.":m.st==="done"?"Rollover complete! You're taking home "+fc(m.amt,c.ccy)+".":"Step "+step+" logged. Next stake: "+fc(m.amt,c.ccy)+".",{label:"Undo",ms:9000,k:"set",fn:function(){unstep(id,bid,pd)}});
 }
+function unstep(id,bid,pd){var c=roFind(id),bs=c?chainBets(c):[],l=bs[bs.length-1];
+ if(!c||c.pending||c.stopped||!l||l.id!==bid){toast("This rollover was changed since then, so nothing was undone.");return}
+ if(EDIT===bid)resetForm();S.bets=S.bets.filter(function(x){return x.id!==bid});delete c.draft;c.pending=pd;save();all();toast("Step "+l.chain.step+" is waiting for its result again.")}
 document.addEventListener("click",function(e){var t=e.target.closest("[data-roplace],[data-roedit]");if(!t)return;
  if(t.dataset.roplace){var id=t.dataset.roplace,c=roFind(id),o=parseFloat($("roO-"+id).value);
   if(!(o>1)){toast("Enter the odds for this step.");$("roO-"+id).focus();return}
@@ -2505,7 +2563,7 @@ document.addEventListener("click",function(e){var t=e.target.closest("[data-ro],
  var id=t.dataset.rundo,c2=roFind(id);if(!c2)return;
  if(c2.stopped){delete c2.stopped;save();all();return}
  var bs=chainBets(c2);if(!bs.length)return;var last=bs[bs.length-1];
- S.bets=S.bets.filter(function(x){return x.id!==last.id});save();all();toast("Removed the last step.");
+ if(EDIT===last.id)resetForm();var d=takeOut("bets",last.id,title);save();all();d.say(DELS.length===1?"Removed the last step.":"");
 });
 $("roStart").onclick=function(){
  var st=parseFloat($("roS").value),nn=parseInt($("roN").value,10);
@@ -2515,26 +2573,42 @@ $("roStart").onclick=function(){
  $("roS").value="";$("roM").value="";$("roO").value="";roPrev();$("roNew").open=false;save();all();toast("Rollover started. Place step 1 when you\u2019ve made the bet.");
 };
 function fcy(v,ccy){var d=ccy==="USD"||ccy==="USDT"?2:0;return (ccy==="USD"?"$":ccy+" ")+(+v).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d})}
-function pendHTML(ps){return ps.map(function(b){var pot=autoPay(b.stake,b.odds,optOf(b)),id=esc(b.id);
+/* a bet that just got its result keeps its place until you leave the page, so the next one never slides under your finger */
+var JUST=[];      /* {id, was: the bet before, kind and pay: what it got, h: the height of its card, f: the filters then} */
+function justNow(){if(!JUST.length)return JUST;var f=JSON.stringify(F),by=byId(S.bets);
+ return JUST=JUST.filter(function(j){var b=by[j.id];return b&&j.f===f&&b.outcome===j.kind&&b.payout===j.pay})}
+function gotText(b){var p=(b.payout||0)-(b.free?0:b.stake);return {WON:"Won",LOST:"Lost",VOID:"Void",CASHOUT:"Cashed out"}[b.outcome]+", "+(p>0?"+":p<0?"-":"")+fcy(Math.abs(p),b.ccy)}
+function justHTML(j,b){var id=esc(b.id),p=pl(b);
+ return '<div class="ro-p pd jd" data-just="'+id+'"'+(j.h?' style="min-height:'+j.h+'px"':'')+'><div class="ro-pt"><span class="gn">'+logo(b.platform)+'<span><strong>'+esc(title(b)||"Bet")+'</strong><span class="jsub">'+esc(b.platform)+' &middot; '+esc(prodOf(b))+' &middot; '+esc(typeOf(b))+'</span></span></span></div>'+
+  '<div class="ro-pv"><span>'+(b.free?"Free bet":"Stake")+'<b>'+fcy(b.stake,b.ccy)+'</b></span><span>Returned<b>'+fcy(b.payout||0,b.ccy)+'</b></span></div>'+
+  '<div class="ro-b"><b class="'+cl(p)+'">'+esc(gotText(b))+'</b><div style="flex:1"></div><button data-unset="'+id+'" aria-label="Undo the result of this bet">Undo</button></div></div>'}
+function unsettle(j){var b=byId(S.bets)[j.id];
+ if(!b||b.outcome!==j.kind||b.payout!==j.pay){toast("This bet was changed since then, so nothing was undone.");return}
+ ["outcome","payout","settledOn"].forEach(function(k){if(j.was[k]===undefined)delete b[k];else b[k]=j.was[k]});stamp(b);JUST=JUST.filter(function(x){return x!==j});var tops=rowTops();save();all();flip(tops);glow(rowEl(b.id),"hi");toast(short(title(b)||"The bet")+" is waiting for its result again.")}
+function pendHTML(ps,js){js=js||{};return ps.map(function(b){if(js[b.id])return justHTML(js[b.id],b);var pot=autoPay(b.stake,b.odds,optOf(b)),id=esc(b.id);
  return '<div class="ro-p pd" data-row="'+id+'"><div class="ro-pt"><span class="gn">'+logo(b.platform)+'<span><strong>'+esc(title(b)||"Bet")+'</strong><span class="jsub">'+esc(b.platform)+' &middot; '+esc(prodOf(b))+' &middot; '+esc(typeOf(b))+(b.legs>1?' &middot; '+b.legs+' legs':'')+(b.sport?' &middot; '+esc(b.sport):'')+(b.live?' &middot; live':'')+'</span></span></span><span class="pill pm">Pending</span></div>'+
   '<div class="sub2">Placed '+esc(b.date)+(b.time?' at '+esc(b.time):'')+(b.betId?' &middot; Bet ID '+esc(b.betId):'')+'</div>'+
   '<div class="ro-pv"><span>'+(b.free?"Free bet":"Stake")+'<b>'+fcy(b.stake,b.ccy)+'</b></span><span>Odds<b>'+(b.odds>1?(+b.odds).toFixed(2):"&mdash;")+'</b></span><span>Returns if it wins<b class="up">'+(pot!=null?fcy(pot,b.ccy):"&mdash;")+'</b></span>'+(b.boost?'<span>Boost<b>+'+(+b.boost)+'%</b></span>':'')+(b.ccy!=="USD"?'<span>Rate<b>'+(+erate(b)).toLocaleString(undefined,{maximumFractionDigits:4})+'</b></span>':'')+'</div>'+
   '<div class="ro-b"><button class="p" data-settle="WON" data-id="'+id+'">Won</button><button class="d" data-settle="LOST" data-id="'+id+'">Lost</button><button data-settle="VOID" data-id="'+id+'">Void</button>'+
   '<span class="ro-ca"><input type="number" min="0" step="any" inputmode="decimal" id="pc-'+id+'" name="cash-out-amount" placeholder="cash-out amount" aria-label="Cash-out amount"><button data-settle="CASHOUT" data-id="'+id+'">Cashed out</button></span>'+
-  '<div style="flex:1"></div><button data-edit="'+id+'">Edit</button><button class="d" data-del="'+id+'" aria-label="Delete bet">del</button></div></div>'}).join("")}
-function rPend(){var ps=pend();$("pendWrap").classList.toggle("hide",!ps.length);
- $("pendN").textContent=ps.length?ps.length+" bet"+(ps.length===1?"":"s")+", not counted in your results yet":"";$("pendTab").innerHTML=pendHTML(ps)}
+  '<div style="flex:1"></div><button data-edit="'+id+'">Edit</button><button class="d" data-del="'+id+'" aria-label="Delete bet">Delete</button></div></div>'}).join("")}
+function byWait(a,b){return (b.date+(b.time||"")).localeCompare(a.date+(a.time||""))}
+function rPend(){var ps=pend(),n=ps.length,js={},by;if(justNow().length){by=byId(S.bets);ps=ps.concat(JUST.map(function(j){js[j.id]=j;return by[j.id]}));
+  var at={};S.bets.forEach(function(b,i){at[b.id]=i});ps.sort(function(a,b){return byWait(a,b)||at[a.id]-at[b.id]})}
+ $("pendWrap").classList.toggle("hide",!ps.length);
+ $("pendN").textContent=n?n+" bet"+(n===1?"":"s")+", not counted in your results yet":ps.length?"none left":"";$("pendTab").innerHTML=pendHTML(ps,js)}
 function settle(id,kind){
  var b=S.bets.filter(function(x){return x.id===id})[0];if(!b||settled(b))return;var pay=0;
  if(kind==="WON"){pay=autoPay(b.stake,b.odds,optOf(b));if(pay==null){toast(b.legsVoid>0?"Some legs were voided. Tap Edit and enter the odds after the voided legs, or the payout.":"This bet has no odds saved. Tap Edit and enter the payout.");return}}
  else if(kind==="VOID")pay=b.free?0:b.stake;
  else if(kind==="CASHOUT"){var el=$("pc-"+id),v=el?parseFloat(el.value):NaN;if(isNaN(v)||v<0){toast("Enter the cash-out amount first.");if(el)el.focus();return}pay=v}
- b.outcome=kind;b.payout=r2(pay);b.settledOn=today();stamp(b);
- var tops=rowTops(),pu=pl(b);save();all();flip(tops);
+ var box=document.querySelector('#pendTab [data-row="'+id+'"]'),j={id:id,was:wasOf(b),kind:kind,pay:r2(pay),h:box?box.offsetHeight:0,f:JSON.stringify(F)};
+ b.outcome=kind;b.payout=j.pay;b.settledOn=today();stamp(b);if(box&&box.offsetParent!==null)JUST=justNow().concat(j);
+ var tops=rowTops(),pu=pl(b);save();all();flip(tops);glow(document.querySelector('[data-just="'+id+'"]'),pu>0?"win":pu<0?"loss":"hi");
  /* a win pulses green and its P&L counts up; a loss fades out in red */
  var el=enter(id,pu>0?"win":pu<0?"loss":"hi");
  if(el&&pu>0&&!still()){var pc=el.querySelector(".c-pl");if(pc)count(pc,0,pu,function(v){return M(v)},450,pc.innerHTML)}
- var p=b.payout-(b.free?0:b.stake);toast((kind==="WON"?"Won":kind==="LOST"?"Lost":kind==="VOID"?"Void":"Cashed out")+": "+(p>=0?"+":"-")+fcy(Math.abs(p),b.ccy)+".");
+ toast(short(title(b)||"Bet")+": "+gotText(b)+".",{label:"Undo",ms:9000,k:"set",fn:function(){unsettle(j)}});
 }
 var JN=50,JKEY="";
 function rJ(){if(loading()){$("pendWrap").classList.add("hide");$("jTab").innerHTML=skRows(5);return}
@@ -2571,7 +2645,7 @@ function rRunBox(){var a=(S.runs||[]).slice().reverse().slice(0,60);
 $("jQ").addEventListener("input",function(){clearTimeout(rJ.t);rJ.t=setTimeout(rList,180)});
 $("jQx").onclick=function(){$("jQ").value="";rList()};
 $("jTab").addEventListener("click",function(e){if(e.target.id==="jMoreB"){JN+=50;rList()}});
-$("jOpen").onclick=function(){newDay();openSheet("Add a bet",[$("jForm")],{kind:"add",close:"Cancel"})};
+$("jOpen").onclick=function(){if(EDIT)resetForm();newDay();openSheet("Add a bet",[$("jForm")],{kind:"add",close:"Cancel"})};
 $("askWrap").addEventListener("click",function(e){var t=e.target,a=t.dataset.ask,x=a&&answerAsk(t.dataset.r,+t.dataset.i,a);if(!x)return;save();all();
  if(a==="new"){enter(x.id);toast("Added as a separate bet.");return}
  if(a==="same"){toast("Noted. It won’t be asked again.",{label:"Undo",ms:7000,fn:function(){delete x.ok;save();all()}});return}
@@ -2700,9 +2774,9 @@ function rEval(){
 }
 function perBar(x,short){var pc=Math.round(x.p*100),cur=x.per==="week"?"since Monday":"this month";
  return '<div class="lim'+(x.level==="warn"?" warn2":x.level==="bad"?" bad":"")+'"><div class="lim-h"><span>'+(x.level==="bad"?"<b>"+x.label+": limit reached.</b> ":x.label+": ")+
-  (x.loss>0?"down "+M(x.loss):x.v>0?"up "+M(x.v):"level")+" of "+M(x.lim)+'</span><strong>'+pc+'%</strong></div>'+
+  (x.loss>0?"down "+ML(x.loss):x.v>0?"up "+ML(x.v):"level")+" of "+ML(x.lim)+'</span><strong>'+pc+'%</strong></div>'+
   '<div class="lim-t" role="progressbar" aria-label="'+esc(x.label)+' loss against your limit" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.min(100,pc)+'"><i style="transform:scaleX('+Math.min(1,x.p).toFixed(3)+')"></i></div>'+
-  (short?'':'<div class="mut sm">'+(x.level==="bad"?"Stopping here is the plan you set for yourself. It resets "+(x.per==="week"?"on Monday":"on the 1st")+".":M(Math.max(0,x.lim-x.loss))+" left "+cur+" &middot; "+x.n+" settled "+(x.prod==="Casino"?"casino ":"")+"bet"+(x.n===1?"":"s"))+'</div>')+'</div>'}
+  (short?'':'<div class="mut sm">'+(x.level==="bad"?"Stopping here is the plan you set for yourself. It resets "+(x.per==="week"?"on Monday":"on the 1st")+".":ML(Math.max(0,x.lim-x.loss))+" left "+cur+" &middot; "+x.n+" settled "+(x.prod==="Casino"?"casino ":"")+"bet"+(x.n===1?"":"s"))+'</div>')+'</div>'}
 function rPer(){var ps=perStates(),on=ps.filter(function(x){return x.level!=="off"});
  $("perBars").innerHTML=on.length?on.map(function(x){return perBar(x)}).join(""):'<div class="card"><div class="empty">No weekly or monthly loss limits set. Add them under Limits above'+(isPhone()?' (Settings)':'')+'.</div></div>';
  var hot=on.filter(function(x){return x.level!=="ok"});$("perDash").innerHTML=hot.map(function(x){return perBar(x,true)}).join("")}
@@ -2719,7 +2793,7 @@ function rCash(){var all=cashSum(S.cash),ca=cashSum(S.cash,"Casino");
   '<details style="margin-top:9px"><summary>Recent deposits and withdrawals</summary><table style="margin-top:6px"><tbody>'+rec.map(function(c){
    return '<tr><td style="white-space:nowrap">'+esc(dShort(c.date))+'</td><td>'+esc(c.platform)+'<div class="mut sm">'+esc({Casino:"casino",Sports:"betting",Shared:"shared wallet"}[c.prod]||"")+(c.note?" &middot; "+esc(c.note):"")+'</div></td>'+
    '<td class="n '+(c.type==="out"?"up":"dn")+'">'+(c.type==="out"?"+":"&minus;")+esc(fcy(c.amt,c.ccy))+(c.ccy!=="USD"?'<div class="mut sm">'+M(cashU(c))+'</div>':'')+'</td>'+
-   '<td class="n"><button class="xs d" data-dcash="'+esc(c.id)+'" aria-label="Delete this deposit or withdrawal">del</button></td></tr>'}).join("")+'</tbody></table></details>'
+   '<td class="n"><button class="xs d" data-dcash="'+esc(c.id)+'" aria-label="Delete this deposit or withdrawal">Delete</button></td></tr>'}).join("")+'</tbody></table></details>'
   :'<div class="empty">No deposits or withdrawals logged yet.</div>';
  var pv=$("mP").value,pl2=PLATS.concat(S.cash.map(function(c){return c.platform}).filter(function(k,i,a){return PLATS.indexOf(k)<0&&a.indexOf(k)===i}));
  $("mP").innerHTML=pl2.map(function(k){return '<option>'+esc(k)+'</option>'}).join("");$("mP").value=pv||"Stake";if(!$("mP").value)$("mP").selectedIndex=0;
@@ -2738,16 +2812,16 @@ function rRisk(){
  var mlg=+r.maxLegs||0;
  var bad=Object.keys(by).filter(function(d){return overLim(-by[d].v,dlim)||overLim(by[d].mx,slim)||(mlg>0&&by[d].ml>mlg)}).sort().reverse();
  var td=today(),tv=usd((by[td]||{v:0}).v,rc),broke=overLim(-(by[td]||{v:0}).v,dlim),mt=monthStaked(td.slice(0,7));
- var dd=drawdown(rs);
+ var dd=drawdown(rs),dr=dayRisk(),dw=dr.m===1?"today's waiting bet loses":"today's waiting bets lose";
  $("riskTiles").innerHTML=tiles([
-  ["Today",M(tv),lim>0?"limit "+M(lim):"no daily limit set",cl(tv)],
-  ["Room left today",lim>0?M(Math.max(0,lim+Math.min(0,tv))):"&mdash;",lim>0?(broke?"limit broken":"remaining"):"no daily limit set",lim>0?(broke?"dn":"up"):""],
-  ["Staked this month",M(usd(mt.all,rc)),(cap>0?"cap "+M(usd(cap,rc)):"no monthly limit set")+(mt.open>0?" &middot; includes "+M(usd(mt.open,rc))+" waiting for a result":""),overLim(mt.all,cap)?"dn":""],
+  ["Today",ML(tv),lim>0?"limit "+ML(lim):"no daily limit set",cl(tv)],
+  ["Room left today",lim>0?ML(Math.max(0,lim+Math.min(0,tv))):"&mdash;",lim>0?(broke?"limit broken":!dr.m?"remaining":dr.over?"if "+dw+", "+fcy(-dr.last,rc)+" over":fcy(Math.max(0,dr.last),rc)+" if "+dw):"no daily limit set",lim>0?(broke||dr.over?"dn":"up"):""],
+  ["Staked this month",ML(usd(mt.all,rc)),(cap>0?"cap "+ML(usd(cap,rc)):"no monthly limit set")+(mt.open>0?" &middot; includes "+ML(usd(mt.open,rc))+" waiting for a result":""),overLim(mt.all,cap)?"dn":""],
   ["Days over a rule",String(bad.length),"of "+Object.keys(by).length+" active days",bad.length?"dn":"up"]]);
  $("riskAll").classList.toggle("hide",!(F.plat||F.prod||F.tag||F.stat||F.legs||F.per!=="all"));
  $("riskTab").innerHTML=bad.length?'<table class="rk"><thead><tr><th>Day</th><th class="n">P/L</th><th class="n">Bets</th><th class="n">Biggest stake</th><th>Rule</th></tr></thead><tbody>'+
   bad.slice(0,RKN).map(function(d){var e=by[d],w=[];if(overLim(-e.v,dlim))w.push("daily loss");if(overLim(e.mx,slim))w.push("max stake");if(mlg>0&&e.ml>mlg)w.push(e.ml+" legs");
-   return '<tr><td class="k-d"><button class="dhb" data-every="1" data-day="'+d+'"><b>'+esc(dayName(d))+'</b></button></td><td class="n k-p '+cl(e.v)+'">'+M(usd(e.v,rc))+'</td><td class="n k-n" data-l="Bets">'+e.n+'</td><td class="n k-s" data-l="Biggest stake">'+M(usd(e.mx,rc))+'</td><td class="k-r"><span class="pill pl">'+w.join(" + ")+'</span></td></tr>'}).join("")+'</tbody></table>'+
+   return '<tr><td class="k-d"><button class="dhb" data-every="1" data-day="'+d+'"><b>'+esc(dayName(d))+'</b></button></td><td class="n k-p '+cl(e.v)+'">'+ML(usd(e.v,rc))+'</td><td class="n k-n" data-l="Bets">'+e.n+'</td><td class="n k-s" data-l="Biggest stake">'+ML(usd(e.mx,rc))+'</td><td class="k-r"><span class="pill pl">'+w.join(" + ")+'</span></td></tr>'}).join("")+'</tbody></table>'+
    (bad.length>RKN?'<div class="jfoot"><button id="rkAll">Show all '+bad.length.toLocaleString("en-US")+' days</button></div>':'')
   :'<div class="empty">No days over a rule.</div>';
  var dn=tok("--dn");
@@ -2792,11 +2866,11 @@ function cryTickers(){var o={};S.tx.forEach(function(t){o[t.asset]=1});return Ob
 function placesUsed(){var o={};PLACES.forEach(function(p){o[p]=1});S.tx.forEach(function(t){if(t.where)o[t.where]=1;if(t.to)o[t.to]=1});return Object.keys(o)}
 function hm(iso){var d=new Date(iso);return d.toDateString()===new Date().toDateString()?d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString([],{day:"numeric",month:"short"})}
 /* live prices from CoinGecko's free API: only coin ids go out, never amounts */
-var PXF={busy:false,at:0,err:""};
+var PXF={busy:false,at:0,tried:0,err:""};
 function fetchPx(force){
  var ts=cryTickers();if(!ts.length||PXF.busy||!window.fetch)return;
- if(!force&&Date.now()-PXF.at<120000)return;
- PXF.busy=true;PXF.err="";pxStatus();
+ if(!force&&(Date.now()-PXF.at<120000||Date.now()-PXF.tried<30000))return;      /* no answer: wait before asking again */
+ PXF.tried=Date.now();PXF.busy=true;PXF.err="";pxStatus();
  var CGA="https://api.coingecko.com/api/v3/";
  function j(u){return timeout(fetch(u,{headers:{accept:"application/json"}}).then(function(r){if(!r.ok)throw new Error(r.status===429?"too many requests, try again in a minute":"error "+r.status);return r.json()}),12000)}
  var look=ts.filter(function(t){return !cgId(t)&&!(S.coins[t]&&S.coins[t].none)}).slice(0,5);
@@ -2840,7 +2914,7 @@ function rCry(){
     '<select class="xw" data-txw="'+esc(t.id)+'" aria-label="Where '+esc(t.asset)+' is held">'+(w?'':'<option value="">Not set</option>')+pl.map(function(o){return '<option'+(o===w?' selected':'')+'>'+esc(o)+'</option>'}).join("")+'</select>';
    return '<tr><td style="white-space:nowrap">'+esc(dShort(t.date))+'<div><span class="pill '+(t.side==="BUY"?"pn":mv?"pm":"pw")+'">'+esc(t.side)+'</span></div></td><td><strong>'+esc(t.asset)+'</strong></td>'+
    '<td class="n">'+qf(t.qty)+(mv?'':'<div class="mut sm">@ '+pxF(t.price)+' = '+M(t.qty*t.price)+'</div>')+(+t.fee?'<div class="mut sm">fee '+M(+t.fee)+'</div>':'')+'</td>'+
-   '<td>'+sel+'</td><td class="n"><button class="xs d" data-dtx="'+esc(t.id)+'" aria-label="Delete transaction">del</button></td></tr>'}).join("")+'</tbody></table>':'<div class="empty">No transactions.</div>';
+   '<td>'+sel+'</td><td class="n"><button class="xs d" data-dtx="'+esc(t.id)+'" aria-label="Delete transaction">Delete</button></td></tr>'}).join("")+'</tbody></table>':'<div class="empty">No transactions.</div>';
  $("xAL").innerHTML=Object.keys(CG).concat(ts).filter(function(v,i,a){return a.indexOf(v)===i}).sort().map(function(t){return '<option value="'+esc(t)+'">'}).join("");
  $("xWL").innerHTML=pl.map(function(o){return '<option value="'+esc(o)+'">'}).join("");
  xSide();rAvg();
@@ -2868,7 +2942,7 @@ function rPlan(){var now=today().slice(0,7),P=planMonths(S.plan,now),pc=P.ccy,cm
  var tl=S.plan.tops.slice().sort(function(a,b){return b.date.localeCompare(a.date)}),gn=(S.goal&&S.goal.name)||"the fund";
  $("tuList").innerHTML=tl.length?'<table><thead><tr><th>Date</th><th class="n">Amount</th><th>Note</th><th></th></tr></thead><tbody>'+tl.map(function(t){var o=isOut(t);
   return '<tr><td style="white-space:nowrap">'+esc(dShort(t.date))+'<div class="sm '+(o?"dn":"up")+'">'+(o?(t.dest==="fund"?"out to "+esc(gn):"out, other"):"in")+'</div></td><td class="n">'+(o?"&minus;":"+")+esc(fmtC(t.amt,t.ccy))+(t.ccy!=="USD"?'<div class="mut sm">'+M(topUsd(t))+'</div>':'')+'</td><td class="sm">'+esc(t.note||"")+'</td>'+
-  '<td class="n"><button class="xs d" data-dtu="'+esc(t.id)+'" aria-label="Delete this entry">del</button></td></tr>'}).join("")+'</tbody></table>':'<div class="empty">Nothing logged yet.</div>';
+  '<td class="n"><button class="xs d" data-dtu="'+esc(t.id)+'" aria-label="Delete this entry">Delete</button></td></tr>'}).join("")+'</tbody></table>':'<div class="empty">Nothing logged yet.</div>';
  rFlow();tuType()}
 function rFlow(){var T=cryTot(cryS()),f=cryFlow(S.plan.tops,T.val),gn=(S.goal&&S.goal.name)||"the fund";
  $("flowKpi").innerHTML=tiles([["Money in",M(f.inn),f.nIn+" top-up"+(f.nIn===1?"":"s"),""],
@@ -2932,7 +3006,7 @@ function rDat(){
  $("opWarn").textContent=dup.length?"Check for double counting: you also have bets on "+dup.map(function(o){return o.platform}).join(", ")+". If those bets cover the same period as the carried-over result, the same money is counted twice.":"";
  $("opTab").innerHTML=S.openings.length?'<table><thead><tr><th>Platform</th><th class="n">P/L</th><th>Basis</th><th></th></tr></thead><tbody>'+
   S.openings.map(function(o){return '<tr><td><strong>'+esc(o.platform)+'</strong></td><td class="n '+cl(o.net)+'">'+(+o.net).toLocaleString()+' '+esc(o.ccy)+'</td><td class="sm mut">'+esc(o.note)+'</td>'+
-   '<td class="n"><button class="xs d" data-dop="'+esc(o.id)+'" aria-label="Delete carried-over result">del</button></td></tr>'}).join("")+'</tbody></table>':'<div class="empty">None. Results carried over from before this journal come from imported backups.</div>';
+   '<td class="n"><button class="xs d" data-dop="'+esc(o.id)+'" aria-label="Delete carried-over result">Delete</button></td></tr>'}).join("")+'</tbody></table>':'<div class="empty">None. Results carried over from before this journal come from imported backups.</div>';
  $("rsd").textContent=MODE==="demo"?"Reset sample data":"Load sample data";
  var bks=[["backupV1","Before the platform / product / bet-type upgrade"],["backupV2","Before the currency and exchange-rate upgrade"],["backupV3","Before the sport / live-bet upgrade"],["backupV4","Before the any-coin crypto upgrade"]].filter(function(x){return S[x[0]]});
  $("bk1Wrap").classList.toggle("hide",!bks.length);
@@ -3070,12 +3144,15 @@ function ledger(){
 
 /* ---------- routing ---------- */
 function setMode(m){MODE=m;ls(MK,m);load();
- F={plat:"",prod:"",tag:"",stat:"",legs:"",per:"all",tax:F.tax};["fPlat","fProd","fTag","fStat","fLegs"].forEach(function(i){$(i).value=""});$("fPer").value="all";
+ JUST=[];DELS=[];F={plat:"",prod:"",tag:"",stat:"",legs:"",per:"all",tax:F.tax};["fPlat","fProd","fTag","fStat","fLegs"].forEach(function(i){$(i).value=""});$("fPer").value="all";
  if(m==="own"&&!ls(KEYS.own))save();}
 function route(){var h=location.hash,inApp=h==="#app",inAuth=h==="#signin"&&!!SB;
  $("landing").classList.toggle("hide",inApp||inAuth);$("app").classList.toggle("hide",!inApp);$("authv").classList.toggle("hide",!inAuth);
- if(inApp)all();else if(inAuth)authMode(AM);else ledger();window.scrollTo(0,0)}
-function goApp(){if(location.hash==="#app")route();else location.hash="app"}
+ if(!inApp){if(SH)shutSheet();closeSheet();unsay(["keep"]);if(HC)HL=HC.d;HC=null}
+ if(inApp)all();else if(inAuth)authMode(AM);else ledger();window.scrollTo(0,0);if(inApp)hIn()}
+function goApp(){if(location.hash==="#app")route();
+ else if(location.hash==="#signin"&&HOK){try{history.replaceState({db:1,tab:cur(),up:0,p:"",d:HL+1},"","#app")}catch(e){location.hash="app";return}route()}      /* in place of the sign-in form, so Back doesn't show it again */
+ else location.hash="app"}
 function inApp(){return !$("app").classList.contains("hide")}
 function needSignIn(){return SB&&!USER&&!ls(LOCALK)}
 document.addEventListener("click",function(e){
@@ -3163,16 +3240,17 @@ $("home").onclick=function(){location.hash="";route()};
 document.addEventListener("keydown",function(e){var t=e.target;if((e.key==="Enter"||e.key===" ")&&t.dataset&&t.dataset.day&&t.tagName!=="BUTTON"){e.preventDefault();openDay(t.dataset.day,t.dataset.every)}});
 document.addEventListener("click",function(e){var t=e.target;
  if(t.dataset.settle){settle(t.dataset.id,t.dataset.settle);return}
+ if(t.dataset.unset){var ju=JUST.filter(function(j){return j.id===t.dataset.unset})[0];if(ju)unsettle(ju);return}
  if(t.dataset.edit){startEdit(t.dataset.edit);return}
  var dy=t.closest&&t.closest("[data-day]");if(dy){openDay(dy.dataset.day,dy.dataset.every);return}
  if(t.id==="dashPend"||t.closest&&t.closest("#dashPend")){document.querySelector('.app nav [data-tb="jrnl"]').click();return}
  if(t.dataset.del){delEntry(t.dataset.del)}
- else if(t.dataset.dtx){S.tx=S.tx.filter(function(x){return x.id!==t.dataset.dtx});save();all()}
- else if(t.dataset.dtu){var tu=S.plan.tops.filter(function(x){return x.id===t.dataset.dtu})[0];if(tu){var at=S.plan.tops.indexOf(tu);S.plan.tops.splice(at,1);save();rCry();
-  toast("Top-up deleted.",{label:"Undo",fn:function(){S.plan.tops.splice(at,0,tu);save();rCry()}})}}
- else if(t.dataset.dcash){var cx=S.cash.filter(function(x){return x.id===t.dataset.dcash})[0];if(cx){var ci=S.cash.indexOf(cx);S.cash.splice(ci,1);save();rRisk();
-  toast("Deleted.",{label:"Undo",fn:function(){S.cash.splice(ci,0,cx);save();rRisk()}})}}
- else if(t.dataset.dop){S.openings=S.openings.filter(function(x){return x.id!==t.dataset.dop});save();all()}});
+ else if(t.dataset.dtx)delRec("tx",t.dataset.dtx);
+ else if(t.dataset.dtu)delRec("tops",t.dataset.dtu);
+ else if(t.dataset.dcash)delRec("cash",t.dataset.dcash);
+ else if(t.dataset.dop)delRec("openings",t.dataset.dop);
+ else{var rw=isPhone()&&t.closest&&t.closest("table.jt tr[data-row]");      /* on a phone a tap on a bet opens it */
+  if(rw&&!t.closest("button,a,input,select")&&!String(window.getSelection?getSelection():""))startEdit(rw.dataset.row)}});
 document.addEventListener("change",function(e){var i=e.target;if(!i.dataset)return;
  if(i.dataset.px){var k=i.dataset.px,v=parseFloat(i.value)||0;S.prices[k]=v;if(v>0)S.pxMeta[k]={at:new Date().toISOString(),src:"typed"};else delete S.pxMeta[k];save();rCry()}
  else if(i.dataset.txw){var t=S.tx.filter(function(x){return x.id===i.dataset.txw})[0];if(t){t.where=i.value;save();rCry();toast("Saved: "+t.asset+" held at "+(i.value||"Not set")+".")}}});
@@ -3185,10 +3263,36 @@ function moveInd(){var ind=$("nind"),b=document.querySelector(".app nav button.o
  var pill=!!(window.matchMedia&&matchMedia("(max-width:720px)").matches);ind.classList.toggle("pill",pill);
  ind.style.top=(pill?b.offsetTop:b.offsetTop+b.offsetHeight-2)+"px";ind.style.height=(pill?b.offsetHeight:2)+"px";
  ind.style.transform="translateX("+b.offsetLeft+"px) scaleX("+(b.offsetWidth/100)+")";ind.classList.add("set")}
-function goTab(t){
+/* ---------- Back, on a phone and in a browser ----------
+   Every page you open is a step in the browser's history, and so is a sheet or the More menu on top of it. Back closes what is open,
+   then returns to the page before, and leaves the journal only from the page you started on.
+   HC: the step the browser is on {tab, up: something is open on top, p: the page before it, d: how deep}. HY: where each page was scrolled */
+var HC=null,HL=0,HOK=true,HB=null,HT=null,HY={};
+function hUp(){return !!SH||!$("moreSheet").classList.contains("hide")}
+function hPut(how,tab,up,p){var c={db:1,tab:tab,up:up?1:0,p:p||"",d:(HC?HC.d:0)+(how==="pushState"?1:0)};try{history[how](c,"");HC=c}catch(e){HOK=false}}
+function hBack(n){HB=setTimeout(function(){HB=null;var s=history.state;if(s&&s.db)HC=s;hNow()},700);history.go(-n)}
+function hSync(){toastAt();if(HOK&&!HT)HT=setTimeout(function(){HT=null;hNow()},0)}      /* after the tap is dealt with: it may close a sheet and open a page */
+function hNow(){if(!HOK||HB||!HC||!inApp()||location.hash!=="#app")return;var t=cur(),up=hUp();
+ if(t===HC.tab){if(up&&!HC.up)hPut("pushState",t,1,HC.p);else if(!up&&HC.up)hBack(1);return}
+ if(HC.p===t){hBack(HC.up?2:1);return}      /* to the page you came from: that is one step back, not one more */
+ hPut(HC.up?"replaceState":"pushState",t,0,HC.tab);if(up&&HOK)hPut("pushState",t,1,HC.p)}
+/* the journal comes on the screen: at the start, by a link, or by Back from the welcome page */
+var HGO=false;
+function hIn(){var s=history.state,mine=!!(s&&s.db),go=HGO;HGO=true;if(!HOK||HC)return;
+ if(go&&mine){HC=s;if(s.up)hBack(1);else if(s.tab!==cur())goTab(s.tab,HY[s.d]||0);return}
+ HC={d:mine?s.d:0};hPut("replaceState",cur(),0,"")}      /* after a reload it starts on the Dashboard again */
+window.addEventListener("popstate",function(e){var s=e.state,was=HC;if(!HOK||location.hash!=="#app"||!s||!s.db||!inApp())return;
+ HC=s;if(HB){clearTimeout(HB);HB=null;hNow();return}
+ var open=hUp();if(SH)shutSheet();else if(open)closeSheet();
+ if(s.up){hBack(1);return}                /* forward, to a sheet that is closed by now */
+ if(s.tab!==cur())goTab(s.tab,HY[s.d]||0);
+ else if(!open&&was&&s.d<was.d)history.back()});      /* the same page again, after a reload */
+/* y: where to scroll to, when it is Back that opens the page */
+function goTab(t,y){
+ if(t!==cur()){JUST=[];if(HC&&y===undefined)HY[HC.d-HC.up]=window.scrollY}if(y===undefined)hSync();
  document.querySelectorAll(".app nav button").forEach(function(x){x.classList.toggle("on",x.dataset.tb===t)});syncMore();moveInd();
  var from=VIS,dir=TABS.indexOf(t)>=TABS.indexOf(from)?1:-1,old=$(from),nw=$(t);
- function swap(){VIS=t;BDSIG=null;TABS.forEach(function(x){$(x).classList.toggle("hide",x!==t)});all();
+ function swap(){VIS=t;BDSIG=null;TABS.forEach(function(x){$(x).classList.toggle("hide",x!==t)});all();if(y!==undefined)window.scrollTo(0,y);
   if(t!==from)anim(nw,[{opacity:0,transform:"translateX("+(dir*14)+"px)"},{opacity:1,transform:"none"}],190)}
  if(TABA){var c=TABA;TABA=null;c.cancel()}
  if(t===from||still()||!old.animate||old.classList.contains("hide")){swap();return}
@@ -3230,23 +3334,27 @@ function jPrev(){var s=parseFloat($("jS").value)||0,o=parseFloat($("jO").value)|
  var p=g-eff;
  $("jPrev").innerHTML=(r==="CASHOUT"?"Cashed out ":"Payout ")+"<strong>"+amt(g)+"</strong> &rarr; P/L <strong class='"+(p<0?"dn":"up")+"'>"+(p>=0?"+":"-")+amt(Math.abs(p))+"</strong>"+base(p)+"."+extra;return g}
 ["jS","jO","jR","jY","jP","jC","jCc","jRt","jF","jBo","jLv","jAo","jL"].forEach(function(i){$(i).addEventListener("input",jPrev);$(i).addEventListener("change",jPrev)});
+function dayWarn(d,rc){var one=d.more===1,end=" over your daily loss limit of "+fcy(d.lim,rc)+".";
+ if(d.lost&&d.now)return "With this loss, today is "+fcy(d.now,rc)+end;
+ return (d.lost?"With this loss, and if "+(one?"today's waiting bet loses":"today's waiting bets lose")+" too":"If this bet"+(d.more?" and today's other waiting bet"+(one?"":"s")+" lose":" loses"))+", today ends "+fcy(d.over,rc)+end}
 /* guardrails: each warning sits under the field it is about, and none of them stops you saving */
 function guards(){
  var s=parseFloat($("jS").value)||0,rt=jRate(),r=S.risk||{},rc=r.ccy||"RWF";
- var w=guardFor({stakeUsd:rt>0?s/rt:0,stakeLim:rt>0?limAmt(s,jCcy(),rt):0,roll:$("jE").value==="Monthly roll-up",was:EDIT?S.bets.filter(function(x){return x.id===EDIT})[0]:null,free:$("jF").checked,legs:parseInt($("jL").value,10)||0,live:$("jLi").checked,date:$("jD").value||today(),prod:EDIT?"":$("jPr").value});
+ var w=guardFor({stakeUsd:rt>0?s/rt:0,stakeLim:rt>0?limAmt(s,jCcy(),rt):0,roll:$("jE").value==="Monthly roll-up",was:EDIT?S.bets.filter(function(x){return x.id===EDIT})[0]:null,free:$("jF").checked,legs:parseInt($("jL").value,10)||0,live:$("jLi").checked,date:$("jD").value||today(),out:$("jR").value,prod:EDIT?"":$("jPr").value});
  function show(id,txt){var was=$(id).classList.contains("hide");$(id).classList.toggle("hide",!txt);$(id).textContent=txt||"";
   if(was&&txt)anim($(id),[{opacity:0,transform:"translateY(-5px)"},{opacity:1,transform:"none"}],190)}
  show("gwS",[w.max?"Over your max stake of "+fcy(w.max.lim,rc)+".":"",w.stake&&!(w.max&&+r.normal===+r.stake)?"That is "+(w.stake.x>=10?Math.round(w.stake.x):w.stake.x.toFixed(1))+"× your normal stake of "+fcy(+r.normal,rc)+".":"",
-  w.month?"This takes your stakes for "+new Date(w.month.mo+"-15T12:00:00").toLocaleDateString("en-GB",w.month.mo.slice(0,4)===today().slice(0,4)?{month:"long"}:{month:"long",year:"numeric"})+" to "+fcy(w.month.all,rc)+", over your monthly limit of "+fcy(w.month.lim,rc)+".":""].filter(Boolean).join(" "));
+  w.month?"This takes your stakes for "+new Date(w.month.mo+"-15T12:00:00").toLocaleDateString("en-GB",w.month.mo.slice(0,4)===today().slice(0,4)?{month:"long"}:{month:"long",year:"numeric"})+" to "+fcy(w.month.all,rc)+", over your monthly limit of "+fcy(w.month.lim,rc)+".":"",
+  w.day?dayWarn(w.day,rc):""].filter(Boolean).join(" "));
  show("gwL",w.legs?(parseInt($("jL").value,10))+" legs is over your max of "+w.legs.max+".":"");
  var lv="";if(w.live){var g=group(dimRows(S.bets.filter(settled),"live"),"live").filter(function(x){return x.k==="Live"})[0];
   lv=g&&g.n>=5&&g.staked>0?"Live bet. Your "+g.n+" live bets so far: "+(g.roi>=0?"+":"")+g.roi.toFixed(0)+"% yield.":"Live bet. It will be counted in your live vs pre-match breakdown."}
  show("gwV",lv);
- show("gwP",w.period?w.period.map(function(x){return x.label+": limit reached (down "+M(x.loss)+" of "+M(x.lim)+")."}).join(" ")+((S.risk||{}).lock==="lock"?" You'll be asked to confirm before this bet is logged.":""):"");
+ show("gwP",w.period?w.period.map(function(x){return x.label+": limit reached (down "+ML(x.loss)+" of "+ML(x.lim)+")."}).join(" ")+((S.risk||{}).lock==="lock"?" You'll be asked to confirm before this bet is logged.":""):"");
  if(!w.period)LOCKOK=false;
- show("gwD",w.daily?"You have already reached today's loss limit ("+M(-w.daily.loss)+" against "+M(w.daily.lim)+").":"");
+ show("gwD",w.daily?"You have already reached today's loss limit ("+ML(-w.daily.loss)+" against "+ML(w.daily.lim)+").":"");
  return w}
-["jS","jRt","jC","jCc","jF","jL","jLi","jD","jE","jPr"].forEach(function(i){$(i).addEventListener("input",guards);$(i).addEventListener("change",guards)});
+["jS","jRt","jC","jCc","jF","jL","jLi","jD","jE","jPr","jR"].forEach(function(i){$(i).addEventListener("input",guards);$(i).addEventListener("change",guards)});
 ["jPr","jD","jS"].forEach(function(i){$(i).addEventListener("change",function(){LOCKOK=false})});
 var LOCKOK=false;
 $("jC").addEventListener("change",function(){ccySync();if($("jC").value==="__other")$("jCc").focus();jPrev()});
@@ -3270,7 +3378,7 @@ var STAY=["jP","jPr","jC","jPk"],KEEP=null,WAS=null;      /* while editing: what
 function cleanForm(){["jS","jO","jY","jN","jM","jB","jTm","jT","jX","jBo","jLv","jAo","jEv","jSe","jMt","jSp","jLg","jCl"].forEach(function(i){$(i).value=""});
  $("jE").value="Single";$("jL").value=1;$("jR").value="PENDING";$("jD").value=today();
  $("jF").checked=false;$("jLi").checked=false;$("jAoW").classList.add("hide");$("jWarn").classList.add("hide")}
-function resetForm(){if(SH&&SH.kind==="edit")shutSheet(true);EDIT=null;WAS=null;$("jTitle").textContent="Add a bet";$("jAdd").textContent="Add bet";$("jCancel").classList.add("hide");
+function resetForm(){if(SH&&SH.kind==="edit")shutSheet(true);EDIT=null;WAS=null;$("jTitle").textContent="Add a bet";$("jAdd").textContent="Add bet";$("jCancel").classList.add("hide");$("jDel").classList.add("hide");
  cleanForm();["jPc","jCc","jRt"].forEach(function(i){$(i).value=""});if(KEEP)STAY.forEach(function(i){$(i).value=KEEP[i]});KEEP=null;
  if($("jC").value==="__other"||!$("jC").value)$("jC").value="RWF";ccySync();
  if($("jP").value==="__other"||!$("jP").value)$("jP").selectedIndex=0;$("jPc").classList.add("hide");
@@ -3299,9 +3407,9 @@ $("jR").addEventListener("change",function(){if(!EDIT||!WAS||WAS.typed)return;$(
 $("gwYb").onclick=function(){$("jY").value="";if(WAS)WAS.typed=true;jPrev();payHint()};
 function startEdit(id){
  var b=S.bets.filter(function(x){return x.id===id})[0];if(!b)return;
- if(cur()!=="jrnl")document.querySelector('.app nav [data-tb="jrnl"]').click();
+ if(cur()!=="jrnl"&&!isPhone())document.querySelector('.app nav [data-tb="jrnl"]').click();      /* on a phone the form opens over the page you are on */
  if(!EDIT){KEEP={};STAY.forEach(function(i){KEEP[i]=$(i).value})}
- EDIT=id;WAS=null;$("jTitle").textContent="Edit bet";$("jAdd").textContent="Save changes";$("jCancel").classList.remove("hide");
+ EDIT=id;WAS=null;$("jTitle").textContent="Edit bet";$("jAdd").textContent="Save changes";$("jCancel").classList.remove("hide");$("jDel").classList.remove("hide");
  $("jD").value=b.date||today();$("jTm").value=b.time||"";
  $("jP").value=b.platform;if($("jP").value!==b.platform){$("jP").value="__other";$("jPc").value=b.platform;$("jPc").classList.remove("hide")}else $("jPc").classList.add("hide");
  $("jPr").value=prodOf(b);$("jE").value=typeOf(b);$("jL").value=b.legs==null?"":b.legs;$("jM").value=b.market||"";
@@ -3317,16 +3425,26 @@ function startEdit(id){
  var ch=!!b.chain;LOCKED.forEach(function(i){$(i).disabled=ch});$("jLock").classList.toggle("hide",!ch);
  $("jLock").textContent=ch?"This bet is a rollover step, so its amounts and result are managed by the rollover. You can change the date, event, tags and note here.":"";
  spoSync();clvHint();WAS={f:formBet(b.payout||0),box:$("jY").value,due:dueBack(b),typed:false};jPrev();payHint();dupWarn();guards();
- if(isPhone())openSheet("Edit bet",[$("jForm")],{kind:"edit",close:"Cancel",onClose:function(){if(EDIT)resetForm()}});
+ if(isPhone())openSheet("Edit bet",[$("jForm")],{kind:"edit",close:"Cancel",onClose:leaveEdit});
  else $("jTitle").scrollIntoView({block:"start",behavior:"smooth"});
 }
 $("jCancel").onclick=resetForm;
+$("jDel").onclick=function(){var id=EDIT;if(!id)return;resetForm();delEntry(id)};
+/* the edit sheet closed without Save or Cancel: by Back, a tap beside it or a swipe. What you typed can be brought back */
+function leaveEdit(why){var id=EDIT,x=WAS,f,v={},typed,more;if(!id)return;
+ f=x&&why!=="cancel"?formBet(null):null;
+ if(!f||!(Object.keys(f).some(function(k){return k!=="payout"&&JSON.stringify(f[k])!==JSON.stringify(x.f[k])})||$("jY").value!==x.box)){resetForm();return}
+ $("jForm").querySelectorAll("input,select,textarea").forEach(function(e){if(e.id)v[e.id]=e.type==="checkbox"?e.checked:e.value});typed=x.typed;more=$("jMore").open;resetForm();
+ toast("Your changes were not saved.",{label:"Keep editing",ms:9000,k:"keep",fn:function(){startEdit(id);if(EDIT!==id){toast("This bet was deleted meanwhile, so there is nothing to change.");return}WAS=x;
+  $("jC").value=v.jC;$("jCc").value=v.jCc;ccySync();Object.keys(v).forEach(function(i){var e=$(i);if(e.type==="checkbox")e.checked=v[i];else e.value=v[i]});
+  $("jPc").classList.toggle("hide",$("jP").value!=="__other");$("jAoW").classList.toggle("hide",!(parseInt($("jLv").value,10)>0));$("jMore").open=more;WAS.typed=typed;      /* only what you typed counts as a change, also when the bet changed on another device meanwhile */
+  spoSync();clvHint();jPrev();payHint();dupWarn();guards()}})}
 $("jAdd").onclick=function(){
  var s=parseFloat($("jS").value)||0;if(!s){toast("Enter a stake first.");$("jS").focus();return}
  /* lock: a reached weekly or monthly loss limit means the first tap only explains; a second tap logs the bet */
  var hit=EDIT?[]:perHit($("jPr").value,$("jD").value||today());
  if(hit.length&&(S.risk||{}).lock==="lock"&&!LOCKOK){LOCKOK=true;$("jWarn").classList.remove("hide");
-  $("jWarn").textContent="Locked: "+hit.map(function(x){return x.label.toLowerCase()+" is down "+M(x.loss)+" against your limit of "+M(x.lim)}).join("; ")+". Stopping here is the plan you set. If you've already placed this bet, tap "+$("jAdd").textContent+" again to log it.";
+  $("jWarn").textContent="Locked: "+hit.map(function(x){return x.label.toLowerCase()+" is down "+ML(x.loss)+" against your limit of "+ML(x.lim)}).join("; ")+". Stopping here is the plan you set. If you've already placed this bet, tap "+$("jAdd").textContent+" again to log it.";
   toast("Loss limit reached. Tap again only if this bet is already placed.");return}
  var pf=jPlat();if(!pf){toast("Enter the platform name.");$("jPc").focus();return}
  var cc=jCcy(),rt=jRate();
@@ -3515,8 +3633,8 @@ arm($("clr"),function(){swapDoc(BLANK(),"Everything erased.")});
 /* ---------- phone layout ---------- */
 function syncMore(){var t=cur(),x=["risk","rep","cry","dat"].indexOf(t)>=0;$("navMore").classList.toggle("on",x);
  document.querySelectorAll("[data-go-tab]").forEach(function(b){b.classList.toggle("on",b.dataset.goTab===t)})}
-function closeSheet(){$("moreSheet").classList.add("hide");$("navMore").setAttribute("aria-expanded","false")}
-$("navMore").onclick=function(e){e.stopPropagation();var open=$("moreSheet").classList.toggle("hide");$("navMore").setAttribute("aria-expanded",String(!open))};
+function closeSheet(){if($("moreSheet").classList.contains("hide"))return;$("moreSheet").classList.add("hide");$("navMore").setAttribute("aria-expanded","false");hSync()}
+$("navMore").onclick=function(e){e.stopPropagation();var open=$("moreSheet").classList.toggle("hide");$("navMore").setAttribute("aria-expanded",String(!open));hSync()};
 document.querySelectorAll("[data-go-tab]").forEach(function(b){b.onclick=function(){document.querySelector('.app nav [data-tb="'+b.dataset.goTab+'"]').click();closeSheet()}});
 document.addEventListener("click",function(e){if(!e.target.closest("#moreSheet,#navMore"))closeSheet()});
 document.querySelectorAll(".app nav [data-tb]").forEach(function(b){b.addEventListener("click",function(){syncMore();window.scrollTo(0,0)})});
@@ -3525,7 +3643,7 @@ $("gear").onclick=function(){var r=S.risk;   /* these inputs are normally filled
  $("rD").value=r.daily;$("rM").value=r.monthly;$("rS").value=r.stake;$("rC").value=r.ccy;$("rN").value=r.normal;$("rL").value=r.maxLegs;
  $("sTtl").value=S.title;$("sFx").value=S.fx;$("sDisp").value=S.disp;
  openSheet("Settings",[$("sCard"),$("lCard")],{kind:"settings",onClose:function(){all()}})};
-$("bsX").onclick=function(){shutSheet()};$("bsd").onclick=function(){shutSheet()};
+$("bsX").onclick=function(){shutSheet(false,0,"cancel")};$("bsd").onclick=function(){shutSheet()};
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&SH)shutSheet()});
 /* swipe down on the sheet's handle or title to close it */
 (function(){var g=$("bsG"),y0=null,t0=0,dy=0;
@@ -3571,6 +3689,7 @@ setInterval(function(){if(document.visibilityState==="visible")newDay()},20000);
 
 /* boot */
 MODE=ls(MK)==="own"?"own":"demo";load();applyTheme();
+try{history.scrollRestoration="manual"}catch(e){}
 DATES.forEach(function(i){$(i).value=DAY0});jPrev();route();
 })();
 </script>
